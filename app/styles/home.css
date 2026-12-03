@@ -47,9 +47,9 @@
   aspect-ratio: 5 / 4;
   width: 100%;
 }
-/* A wide, tall screen: the stage holds for about a screen while the bands
-   light (strata.tsx sets data-pinned once it is listening to scroll). */
-@media (min-width: 64rem) and (min-height: 46rem) {
+/* A wide screen: the stage holds for about a screen while the bands light
+   (strata.tsx sets data-pinned once it is listening to scroll). */
+@media (min-width: 64rem) and (min-height: 38rem) {
   :root[data-motion="full"][data-js] .hm-strata {
     height: calc(100svh + 105vh);
     padding-block: 0;
@@ -68,6 +68,35 @@
 }
 .hm-layers {
   position: relative;
+}
+/* What a layer says under its name. On a short screen (strata.tsx sets
+   data-compact) the three would not fit beside the valley, so only the
+   open one shows it; the links stay in the tab order and open their layer. */
+.hm-layer__more {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.hm-layer__more > div {
+  min-height: 0;
+}
+:root[data-motion="full"][data-js] .hm-strata[data-compact] {
+  height: calc(100svh + 150vh);
+}
+.hm-strata[data-compact] .hm-layers {
+  align-self: start;
+}
+.hm-strata[data-compact] .hm-layer__more {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-spring-smooth) var(--ease-spring);
+}
+.hm-strata[data-compact] .hm-layer__more > div {
+  overflow: hidden;
+  /* Room for a link's focus ring inside the clip. */
+  margin: 0 -4px;
+  padding: 0 4px 4px;
+}
+.hm-strata[data-compact] .hm-layer[data-open] .hm-layer__more {
+  grid-template-rows: 1fr;
 }
 .hm-layer {
   position: relative;

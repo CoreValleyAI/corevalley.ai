@@ -9,9 +9,11 @@
  * its band, and the terrain leans a little toward the pointer.
  *
  * Complete at rest: every layer and every product link is in the page from
- * the server, readable before the canvas draws. On a wide, tall screen the
- * scene holds while the bands light (a short sticky stage, about one
- * screen of scrolling); elsewhere, and with reduced motion, the whole
+ * the server, readable before the canvas draws. On a wide screen the scene
+ * holds while the bands light (a short sticky stage). Where that screen is
+ * also short (a laptop, or a zoomed-in window) the three layers would not
+ * fit beside the valley, so each one opens as its band lights and the
+ * others keep to their names. Elsewhere, and with reduced motion, the whole
  * valley is lit and only pointing changes it.
  */
 import { useEffect, useRef, useState } from "react";
@@ -82,6 +84,7 @@ export function Strata({ layers, figure }: { layers: Layer[]; figure: string }) 
   /** The layer the scroll has reached, and the one being pointed at. */
   const [reached, setReached] = useState<LayerId | null>(null);
   const [pointed, setPointed] = useState<LayerId | null>(null);
+  const [focused, setFocused] = useState<LayerId | null>(null);
   const state = useRef({ progress: 1, lit: [1, 1, 1], focus: [1, 1, 1], px: 0, py: 0, pinned: false });
   const pointedRef = useRef<LayerId | null>(null);
   const reachedRef = useRef<LayerId | null>(null);
@@ -160,7 +163,9 @@ export function Strata({ layers, figure }: { layers: Layer[]; figure: string }) 
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    const mq = window.matchMedia("(min-width: 64rem) and (min-height: 46rem)");
+    // Keep in step with the media queries in app/styles/home.css.
+    const mq = window.matchMedia("(min-width: 64rem) and (min-height: 38rem)");
+    const short = window.matchMedia("(max-height: 45.99rem)");
     let offScroll: (() => void) | null = null;
     const apply = () => {
       offScroll?.();
@@ -169,6 +174,8 @@ export function Strata({ layers, figure }: { layers: Layer[]; figure: string }) 
       const pinned = mq.matches && !reduced;
       state.current.pinned = pinned;
       el.dataset.pinned = pinned ? "" : "off";
+      if (pinned && short.matches) el.dataset.compact = "";
+      else delete el.dataset.compact;
       if (!pinned) {
         state.current.progress = 1;
         reachedRef.current = null;
@@ -193,8 +200,10 @@ export function Strata({ layers, figure }: { layers: Layer[]; figure: string }) 
     };
     apply();
     mq.addEventListener("change", apply);
+    short.addEventListener("change", apply);
     return () => {
       mq.removeEventListener("change", apply);
+      short.removeEventListener("change", apply);
       offScroll?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -206,6 +215,10 @@ export function Strata({ layers, figure }: { layers: Layer[]; figure: string }) 
     invalidate();
   };
   const active = pointed ?? reached;
+  // On a short screen one layer is open at a time: the one the scroll has
+  // reached, or the one the keyboard is in. Pointing lights a band without
+  // opening its layer, so nothing moves under the pointer.
+  const open = focused ?? reached;
 
   return (
     <div ref={root} className="hm-strata">
@@ -218,11 +231,17 @@ export function Strata({ layers, figure }: { layers: Layer[]; figure: string }) 
                 data-layer={l.id}
                 data-active={active === l.id ? "" : undefined}
                 data-dim={active !== null && active !== l.id ? "" : undefined}
+                data-open={open === l.id ? "" : undefined}
                 className="hm-layer"
                 onPointerEnter={(e) => e.pointerType === "mouse" && point(l.id)}
-                onFocus={() => point(l.id)}
+                onFocus={() => {
+                  setFocused(l.id);
+                  point(l.id);
+                }}
                 onBlur={(e) => {
-                  if (!e.currentTarget.contains(e.relatedTarget as Node)) point(null);
+                  if (e.currentTarget.contains(e.relatedTarget as Node)) return;
+                  setFocused(null);
+                  point(null);
                 }}
               >
                 <p className="type-kicker flex items-center gap-3 text-ink-3">
@@ -233,16 +252,20 @@ export function Strata({ layers, figure }: { layers: Layer[]; figure: string }) 
                   <h3 className="hm-layer__name">{l.name}</h3>
                   <p className="type-small text-ink-2">{l.who}</p>
                 </div>
-                <p className="type-body mt-2 max-w-[34rem] text-ink-2">{l.line}</p>
-                <ul className="mt-3 flex flex-wrap gap-x-1 gap-y-1">
-                  {l.products.map((p) => (
-                    <li key={p.href}>
-                      <AppLink href={p.href} className="hm-chip">
-                        {p.name}
-                      </AppLink>
-                    </li>
-                  ))}
-                </ul>
+                <div className="hm-layer__more">
+                  <div>
+                    <p className="type-body mt-2 max-w-[34rem] text-ink-2">{l.line}</p>
+                    <ul className="mt-3 flex flex-wrap gap-x-1 gap-y-1">
+                      {l.products.map((p) => (
+                        <li key={p.href}>
+                          <AppLink href={p.href} className="hm-chip">
+                            {p.name}
+                          </AppLink>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </li>
             ))}
           </ol>
