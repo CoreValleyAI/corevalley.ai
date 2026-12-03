@@ -7,7 +7,7 @@
  *
  *  · Progress is an altitude line with a camp per step. Forward steps rise
  *    into place, going back settles down (spatially consistent, 06 §2).
- *  · Answers arriving from other pages (?intent, ?brief, ?product, ?count,
+ *  · Answers arriving from other pages (?intent, ?product, ?count,
  *    ?duration, ?topic, and the quote console's ?workload and ?capacity)
  *    are pre-filled, so nothing is asked twice.
  *  · Enter advances; focus moves to each new question; errors say how to
@@ -231,9 +231,6 @@ export function Ascent() {
     if (topic === "security" && !next.details)
       next = { ...next, details: "We'd like to talk about security and data residency for a review." };
     if (topic === "use-case" && !next.details) next = { ...next, details: "We have a use case we'd like to discuss." };
-    // From the home page's brief composer: the sentence the visitor made.
-    const brief = q.get("brief");
-    if (brief && !next.details) next = { ...next, details: brief.slice(0, 400) };
     hydrated.current = true;
     setDraft(next);
     if (intent && next.route && next.route !== "careers") setStep(pathFor(next.route)[1] ?? "route");

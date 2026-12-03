@@ -316,7 +316,7 @@ export function TrustBoard({
       </figure>
 
       <ul className="flex flex-col" onPointerLeave={() => setFocus(null)}>
-        {items.map((it) => (
+        {items.map((it, i) => (
           <li
             key={it.id}
             tabIndex={0}
@@ -329,10 +329,12 @@ export function TrustBoard({
             onClick={() => setFocus(it.id)}
           >
             <h3 className="type-title-3 flex items-baseline gap-3 text-ink">
-              <span aria-hidden="true" className="hm-commit__dot" />
+              <span aria-hidden="true" className="hm-commit__n">
+                {String(i + 1).padStart(2, "0")}
+              </span>
               {it.title}
             </h3>
-            <p className="type-small mt-1.5 pl-[1.375rem] text-ink-2">{it.body}</p>
+            <p className="type-small mt-1.5 pl-[2.5rem] text-ink-2">{it.body}</p>
           </li>
         ))}
       </ul>

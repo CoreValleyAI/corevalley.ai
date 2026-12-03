@@ -5,9 +5,10 @@
  * stands behind, how workload data is protected, what the platform is for,
  * and how an organisation starts. No AI primer and no application demo.
  *
- * Below the hero every section is one instrument reading the same valley
- * (components/home/*): each has one thing to touch, and each is complete
- * and readable before anything moves. GPUs are named generally here; the
+ * Below the hero the sections share one vocabulary (components/home/*):
+ * the real valley where a drawing earns its place, plain figures and ruled
+ * lists everywhere else. Each is complete and readable before anything
+ * moves. The site is dark only. GPUs are named generally here; the
  * figures live on /hardware (CTO ruling, 14 Oct 2026). Product names come
  * from the catalogue (copy/en/products.ts), every number from lib/facts.ts,
  * and a disclaimer sits next to its claim (docs/revamp/04 §2a).
@@ -133,7 +134,7 @@ export const HOME = {
     link: { href: "/company", label: "About the company" },
   },
 
-  /** Four instruments, each one fact with its limit said beside it. */
+  /** Four facts, each with its limit said beside it. Plain figures, nothing to operate. */
   figures: {
     kicker: "Infrastructure",
     title: "The valley, in figures.",
@@ -141,20 +142,13 @@ export const HOME = {
     lead: "We publish what we can stand behind, and say what each number does and does not cover.",
     uptime: {
       label: "Facility availability",
-      body: "The commitment covers the datacentre facility: power, cooling and the building. Service levels for CoreValley services are set out in your agreement.",
-      lens: "Show it as time",
-      lensOpen: "One day of the year, hour by hour. Everything the commitment allows fits inside one of them.",
+      allow: "of downtime allowed in a year.",
+      body: "Covers the datacentre facility: power, cooling and the building. Service levels for CoreValley services are set out in your agreement.",
       link: { href: "/infrastructure#power", label: "The datacentre" },
     },
-    meter: {
+    billing: {
       label: "Billing",
-      body: `GPU time is billed ${v("billing.unit").toLowerCase()}, with a ${v("billing.minimum")} minimum per run. Start a job and stop it to see what would be billed.`,
-      start: "Start a job",
-      stop: "Stop the job",
-      idle: "Meter stopped",
-      running: "Meter running",
-      billed: "Billed",
-      minimum: "the minimum",
+      body: `GPU time is billed ${v("billing.unit").toLowerCase()}, with a ${v("billing.minimum").replace(" seconds", "-second")} minimum per run.`,
       link: { href: "/pricing", label: "How billing works" },
     },
     hydro: {
@@ -230,7 +224,7 @@ export const HOME = {
     title: "What the valley is for.",
     continuation: "Work worth running close to home.",
     lead: "Examples of what organisations in Nepal could build on the platform. They are illustrations, not customer deployments.",
-    labels: { problem: "The problem", does: "What the system does", why: "Why close to home", runs: "Runs on" },
+    runs: "Runs on",
     hint: "Drag, scroll or use the arrow keys",
     links: [
       { href: "/use-cases", label: "All use cases" },
@@ -244,8 +238,7 @@ export const HOME = {
     title: "Start small.",
     continuation: "Climb when the work does.",
     lead: "Three stages on one platform. Begin where your work is today and move up when it grows.",
-    figure: "Fig. 03 — A real cross-section: the valley floor north of Kathmandu, up to the rim.",
-    labels: { use: "You use", need: "You need", next: "Move up when" },
+    labels: { use: "You use", need: "You need", next: "Move up when", last: "From here" },
     camps: [
       {
         id: "explore",
@@ -272,38 +265,20 @@ export const HOME = {
         products: ["on-demand", "reserved", "inferencing"],
       },
     ] satisfies Camp[] as Camp[],
-    rope: "Same account · same data · same workspace",
+    same: "Same account · same data · same workspace",
     services: { label: "Engineers alongside you at every stage", product: "services" as AnyProductSlug },
   },
 
-  /** What happens after the button, and a brief the visitor can compose. */
+  /** The action, and what happens after the button. Says plainly that this is early access. */
   start: {
     kicker: "How to start",
-    title: "Tell us the work.",
-    continuation: "We come back with a plan.",
+    title: "Bring the work.",
+    continuation: "We run what is underneath.",
     lead: "CoreValley is in early access. Our team brings each organisation on board, so the first step is a short brief.",
-    composer: {
-      label: "Your brief",
-      parts: ["We want to", "for", "and we are"],
-      goal: [
-        "use ready-made models",
-        "fine-tune a model",
-        "train our own model",
-        "serve our own model",
-        "rent GPU capacity",
-        "find where to begin",
-      ],
-      who: [
-        "a bank",
-        "a finance company",
-        "an insurer",
-        "a university or lab",
-        "a startup",
-        "a public body",
-        "another organisation",
-      ],
-      when: ["ready to start", "planning this quarter", "exploring for now"],
-    },
+    primary: { href: "/contact?intent=workloads", label: "Request access" },
+    reply: `We reply ${v("contact.reply").toLowerCase()}, from Kathmandu. You decide after you see the quote.`,
+    secondary: { href: "/trust", label: "How we protect data" },
+    stepsLabel: "What happens next",
     steps: [
       {
         title: "Your brief",
@@ -321,10 +296,6 @@ export const HOME = {
         time: "With our engineers",
       },
     ],
-    ticket: "Request",
-    action: { href: "/contact?intent=workloads", label: "Send this brief" },
-    after: "You decide after you see the quote.",
-    mail: "Or write to us",
   },
 
   /** Answers reuse the owning page's wording where one exists. */
@@ -343,7 +314,7 @@ export const HOME = {
       { q: "Where is our data kept?", a: INFRASTRUCTURE.faq[0].a },
       {
         q: "What does it cost?",
-        a: `GPU time is billed ${v("billing.unit").toLowerCase()}, in Nepalese rupees, with a ${v("billing.minimum")} minimum. Rates are ${v("billing.rates").toLowerCase()}; until then, every request gets a firm quote in rupees ${v("contact.reply").toLowerCase()}.`,
+        a: `GPU time is billed ${v("billing.unit").toLowerCase()}, in Nepalese rupees, with a ${v("billing.minimum").replace(" seconds", "-second")} minimum. Rates are ${v("billing.rates").toLowerCase()}; until then, every request gets a firm quote in rupees ${v("contact.reply").toLowerCase()}.`,
       },
       {
         q: "Do we need our own AI engineers?",
@@ -354,23 +325,16 @@ export const HOME = {
         a: fact("place.uptime").footnote!,
       },
     ],
+    ask: { href: "/contact", label: "Something else? Write to us" },
     /** Every number on the page carries its date (docs/revamp/04 §1). */
     asOf: "Figures on this page are as of",
   },
 
-  close: {
-    kicker: "Request access",
-    title: "Bring the work.",
-    continuation: "We run what is underneath.",
-    lead: `Tell us what you want to run. We reply ${v("contact.reply").toLowerCase()}, from Kathmandu.`,
-    primary: { href: "/contact?intent=workloads", label: "Request access" },
-    secondary: { href: "/trust", label: "How we protect data" },
-    routes: [
-      { href: "/contact?intent=partner", label: "Partner with us" },
-      { href: "/contact?intent=press", label: "Press" },
-      { href: "/jobs", label: "Careers" },
-      { href: "/contact?intent=support", label: "Support" },
-    ],
+  /** The last block: one door per reason someone is here. */
+  climb: {
+    kicker: "Start the climb",
+    title: "What are you here for?",
+    lead: "Pick one. It takes about a minute.",
   },
 
   /** The rail beside the page: one mark per section, by its id. */
@@ -382,5 +346,7 @@ export const HOME = {
     { id: "cases", label: "Use cases" },
     { id: "grow", label: "Start small" },
     { id: "start", label: "How to start" },
+    { id: "faq", label: "Questions" },
+    { id: "climb", label: "Get in touch" },
   ],
 } as const;

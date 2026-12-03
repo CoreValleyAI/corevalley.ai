@@ -3,11 +3,7 @@
 // elevation image the WebGL valley uses (public/gl/valley.png) with the
 // same crop as the contour print (scripts/lib/valley-contours.mjs):
 //
-//   · a coarse height grid and river grid (the dot field, the survey probe);
-//   · one cross-section, from the valley floor north of Kathmandu up to
-//     the highest point of the rim
-//     (the ascent);
-//   · three ridgelines, west to east (the closing field);
+//   · a coarse height grid and river grid (the dot fields, the survey probe);
 //   · the crop's bounds in degrees and the three cities.
 //
 //   node scripts/build-home-terrain.mjs
@@ -48,7 +44,6 @@ const V = (j) => CROP.y0 + ((CROP.y1 - CROP.y0) * j) / (rows - 1);
 const heights = new Float32Array(cols * rows);
 let lo = Infinity;
 let hi = -Infinity;
-let peak = { u: 0, v: 0, h: -Infinity };
 for (let j = 0; j < rows; j++)
   for (let i = 0; i < cols; i++) {
     const h = metres(U(i), V(j));
@@ -65,31 +60,6 @@ for (let j = 0; j < rows; j++)
     hBytes[j * cols + i] = Math.round(((heights[j * cols + i] - lo) / (hi - lo)) * 255);
     rBytes[j * cols + i] = Math.round(Math.min(1, river(U(i), V(j))) * 255);
   }
-
-// The cross-section: from Kathmandu to the highest point of the northern rim.
-const [ku, kv] = meta.places.Kathmandu;
-for (let j = 0; j < rows; j++)
-  for (let i = 0; i < cols; i++) {
-    const v = V(j);
-    if (v >= kv) continue; // north of the city only
-    const h = heights[j * cols + i];
-    if (h > peak.h) peak = { u: U(i), v, h };
-  }
-const N = 160;
-const profile = [];
-for (let k = 0; k < N; k++) {
-  const t = k / (N - 1);
-  // The last of the valley floor, north of the city, then the climb.
-  const s = 0.4 + t * 0.6;
-  profile.push(Math.round(metres(ku + (peak.u - ku) * s, kv + (peak.v - kv) * s)));
-}
-const profileKm = Math.hypot((peak.u - ku) * meta.km[0], (peak.v - kv) * meta.km[1]) * 0.6;
-
-// Three ridgelines across the crop, north to south.
-const ridges = [0.12, 0.3, 0.5].map((f) => {
-  const v = CROP.y0 + (CROP.y1 - CROP.y0) * f;
-  return Array.from({ length: 120 }, (_, k) => Math.round(metres(CROP.x0 + ((CROP.x1 - CROP.x0) * k) / 119, v)));
-});
 
 const b = meta.bbox;
 const lon = (u) => b.west + u * (b.east - b.west);
@@ -130,17 +100,6 @@ export const BOUNDS = {
 /** Public city centres, in the grid's 0–1 coordinates. */
 export const PLACES = ${JSON.stringify(places)} as const;
 
-/** A cross-section from the valley floor north of Kathmandu up to the
-    highest point of the northern rim: ${N} heights along ${profileKm.toFixed(1)} km. */
-export const PROFILE = {
-  km: ${profileKm.toFixed(1)},
-  peak: ${Math.round(peak.h)},
-  heights: ${JSON.stringify(profile)},
-} as const;
-
-/** Three ridgelines across the valley, north to south, west to east. */
-export const RIDGES = ${JSON.stringify(ridges)} as const;
-
 let cache: { h: Uint8Array; r: Uint8Array } | null = null;
 function bytes() {
   if (!cache) {
@@ -174,6 +133,4 @@ export function heightAt(u: number, v: number): number {
 }
 `;
 writeFileSync("lib/art/home-terrain.ts", out);
-console.log(
-  `wrote lib/art/home-terrain.ts: ${cols}×${rows}, ${lo}–${hi} m, profile ${profile[0]}→${profile[N - 1]} m over ${profileKm.toFixed(1)} km, ${(out.length / 1024).toFixed(0)} KB`,
-);
+console.log(`wrote lib/art/home-terrain.ts: ${cols}×${rows}, ${lo}–${hi} m, ${(out.length / 1024).toFixed(0)} KB`);

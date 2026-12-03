@@ -1,13 +1,12 @@
 "use client";
 
 /**
- * "What the valley is for." (home, Use cases): a horizontal track of field
- * notes, one per illustrative workload, each with the picture of its
- * outcome (components/use-cases/vignettes.tsx). The track is a native
- * scroller, so a swipe or a trackpad moves it with the platform's own
- * momentum; a mouse can also take hold of it and drag, the arrow keys step
- * through it, and the ridge under it (a real ridgeline of the valley,
- * lib/art/home-terrain.ts) is a scrubber: grab the marker and walk it.
+ * "What the valley is for." (home, Use cases): a horizontal track of plain
+ * cards, one per illustrative workload. The track is a native scroller, so
+ * a swipe or a trackpad moves it with the platform's own momentum; a mouse
+ * can also take hold of it and drag, the arrow keys step through it, and a
+ * thin line under it shows how far along it is. The pictures and the full
+ * story stay on /use-cases.
  *
  * Nothing advances by itself and the page's own scroll is never taken over.
  */
@@ -15,51 +14,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppLink } from "@/components/system/app-link";
 import { Arrow } from "@/components/system/button";
 import { DotText } from "@/components/system/dot-text";
-import { variantFor, Vignette } from "@/components/use-cases/vignettes";
-import type { Art } from "@/copy/en/use-cases";
-import { RIDGES } from "@/lib/art/home-terrain";
-import { cn } from "@/lib/cn";
 
 export interface CaseNote {
   slug: string;
   sector: string;
   title: string;
-  problem: string;
-  source?: string;
-  does: string;
-  why: string;
+  line: string;
   runs: { name: string; href: string }[];
-  art: Art;
 }
 
-const RIDGE = RIDGES[1];
-const R_MIN = Math.min(...RIDGE);
-const R_MAX = Math.max(...RIDGE);
-const ridgeY = (t: number) => {
-  const x = Math.min(RIDGE.length - 1, Math.max(0, t * (RIDGE.length - 1)));
-  const i = Math.min(RIDGE.length - 2, Math.floor(x));
-  const h = RIDGE[i]! + (RIDGE[i + 1]! - RIDGE[i]!) * (x - i);
-  return 52 - ((h - R_MIN) / (R_MAX - R_MIN)) * 44;
-};
-const RIDGE_PATH = RIDGE.map(
-  (_, i) =>
-    `${i ? "L" : "M"}${((i / (RIDGE.length - 1)) * 1000).toFixed(1)} ${ridgeY(i / (RIDGE.length - 1)).toFixed(1)}`,
-).join("");
-
-export function CaseTrack({
-  cases,
-  labels,
-  hint,
-}: {
-  cases: CaseNote[];
-  labels: { problem: string; does: string; why: string; runs: string };
-  hint: string;
-}) {
+export function CaseTrack({ cases, labels, hint }: { cases: CaseNote[]; labels: { runs: string }; hint: string }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
   const drag = useRef<{ x: number; left: number; moved: number; last: number; v: number } | null>(null);
-  const scrub = useRef<HTMLDivElement>(null);
 
   const panels = () => Array.from(track.current?.querySelectorAll<HTMLElement>(":scope > .hm-note") ?? []);
   const go = useCallback((i: number) => {
@@ -107,20 +75,12 @@ export function CaseTrack({
     };
   }, []);
 
-  const scrubTo = (clientX: number) => {
-    const t = track.current;
-    const r = scrub.current?.getBoundingClientRect();
-    if (!t || !r) return;
-    const p = Math.min(1, Math.max(0, (clientX - r.left) / r.width));
-    t.scrollLeft = p * (t.scrollWidth - t.clientWidth);
-  };
-
   return (
     <div
       role="region"
       aria-roledescription="carousel"
       aria-label="Use cases"
-      className="flex flex-col gap-8"
+      className="flex flex-col gap-8 md:gap-10"
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") {
           e.preventDefault();
@@ -128,6 +88,12 @@ export function CaseTrack({
         } else if (e.key === "ArrowLeft") {
           e.preventDefault();
           go(active - 1);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          go(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          go(cases.length - 1);
         }
       }}
     >
@@ -179,47 +145,28 @@ export function CaseTrack({
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${cases.length}: ${c.title}`}
-            className={cn("hm-note", i % 2 === 1 && "hm-note--flip")}
+            className="hm-note"
           >
-            <div className="hm-note__text">
-              <div className="flex items-end justify-between gap-6">
-                <DotText text={String(i + 1).padStart(2, "0")} className="h-12 text-ink md:h-14" />
-                <p className="type-kicker text-ink-3">{c.sector}</p>
-              </div>
-              <h3 className="type-title-2 mt-6 text-balance text-ink">
-                <AppLink href={`/use-cases#${c.slug}`} className="hm-note__link" draggable={false}>
-                  {c.title}
-                </AppLink>
-              </h3>
-              <dl className="mt-6 flex flex-col">
-                <div className="hm-note__row">
-                  <dt>{labels.problem}</dt>
-                  <dd>
-                    {c.problem}
-                    {c.source ? <span className="hm-note__source"> {c.source}</span> : null}
-                  </dd>
-                </div>
-                <div className="hm-note__row">
-                  <dt>{labels.does}</dt>
-                  <dd>{c.does}</dd>
-                </div>
-                <div className="hm-note__row">
-                  <dt>{labels.why}</dt>
-                  <dd>{c.why}</dd>
-                </div>
-                <div className="hm-note__row">
-                  <dt>{labels.runs}</dt>
-                  <dd className="flex flex-wrap gap-1">
-                    {c.runs.map((r) => (
-                      <AppLink key={r.href} href={r.href} className="hm-chip" draggable={false}>
-                        {r.name}
-                      </AppLink>
-                    ))}
-                  </dd>
-                </div>
-              </dl>
+            <div className="flex items-start justify-between gap-6">
+              <DotText text={String(i + 1).padStart(2, "0")} className="hm-note__n h-7" />
+              <p className="type-kicker text-right text-ink-3">{c.sector}</p>
             </div>
-            <Vignette art={c.art} variant={variantFor(c.slug)} className="hm-note__art" />
+            <h3 className="type-title-3 mt-10 text-balance text-ink">
+              <AppLink href={`/use-cases#${c.slug}`} className="hm-note__link" draggable={false}>
+                {c.title}
+              </AppLink>
+            </h3>
+            <p className="type-small mt-3 mb-8 text-ink-2">{c.line}</p>
+            <div className="hm-note__runs">
+              <p className="type-kicker text-ink-3">{labels.runs}</p>
+              <div className="flex flex-wrap gap-1">
+                {c.runs.map((r) => (
+                  <AppLink key={r.href} href={r.href} className="hm-chip" draggable={false}>
+                    {r.name}
+                  </AppLink>
+                ))}
+              </div>
+            </div>
           </div>
         ))}
       </div>
@@ -249,49 +196,8 @@ export function CaseTrack({
           </p>
         </div>
 
-        <div
-          ref={scrub}
-          role="slider"
-          tabIndex={0}
-          aria-label="Position in the use cases"
-          aria-valuemin={1}
-          aria-valuemax={cases.length}
-          aria-valuenow={active + 1}
-          aria-valuetext={cases[active]?.title}
-          className="hm-scrub"
-          onPointerDown={(e) => {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            e.currentTarget.dataset.drag = "";
-            scrubTo(e.clientX);
-          }}
-          onPointerMove={(e) => {
-            if (e.currentTarget.dataset.drag !== undefined) scrubTo(e.clientX);
-          }}
-          onPointerUp={(e) => delete e.currentTarget.dataset.drag}
-          onPointerCancel={(e) => delete e.currentTarget.dataset.drag}
-          onKeyDown={(e) => {
-            if (e.key === "Home") {
-              e.preventDefault();
-              go(0);
-            } else if (e.key === "End") {
-              e.preventDefault();
-              go(cases.length - 1);
-            }
-          }}
-        >
-          <svg viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true">
-            <path d={RIDGE_PATH} className="hm-scrub__ridge" />
-            <path
-              d={RIDGE_PATH}
-              className="hm-scrub__walked"
-              style={{ clipPath: `inset(0 ${(1 - progress) * 100}% 0 0)` }}
-            />
-          </svg>
-          <span
-            aria-hidden="true"
-            className="hm-scrub__thumb"
-            style={{ left: `${progress * 100}%`, top: `${(ridgeY(progress) / 60) * 100}%` }}
-          />
+        <div aria-hidden="true" className="hm-progress">
+          <span style={{ scale: `${Math.max(0.04, progress)} 1` }} />
         </div>
         <p className="hm-fig shrink-0 max-md:hidden">{hint}</p>
         <p

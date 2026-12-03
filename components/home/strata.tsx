@@ -226,10 +226,8 @@ export function Strata({ layers, figure }: { layers: Layer[]; figure: string }) 
                 }}
               >
                 <p className="type-kicker flex items-center gap-3 text-ink-3">
-                  <span aria-hidden="true" className="hm-layer__mark" />
-                  <span>
-                    0{layers.length - i} · {l.band}
-                  </span>
+                  <span className="hm-layer__n">0{layers.length - i}</span>
+                  <span>{l.band}</span>
                 </p>
                 <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
                   <h3 className="hm-layer__name">{l.name}</h3>
