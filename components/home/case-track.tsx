@@ -10,7 +10,7 @@
  *
  * Nothing advances by itself and the page's own scroll is never taken over.
  */
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AppLink } from "@/components/system/app-link";
 import { Arrow } from "@/components/system/button";
 import { DotText } from "@/components/system/dot-text";
@@ -23,22 +23,47 @@ export interface CaseNote {
   runs: { name: string; href: string }[];
 }
 
+/**
+ * Where the track rests with each card at the leading edge, in scroll
+ * pixels. The first card sits at the track's own inset, so measuring from
+ * it leaves that inset out; the last few are held to the end of the track.
+ */
+function stops(t: HTMLElement): number[] {
+  const cards = Array.from(t.querySelectorAll<HTMLElement>(":scope > .hm-note"));
+  const lead = cards[0]?.offsetLeft ?? 0;
+  const max = Math.max(0, t.scrollWidth - t.clientWidth);
+  return cards.map((c) => Math.min(max, c.offsetLeft - lead));
+}
+
 export function CaseTrack({ cases, labels, hint }: { cases: CaseNote[]; labels: { runs: string }; hint: string }) {
   const track = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [progress, setProgress] = useState(0);
+  const [ends, setEnds] = useState({ start: true, end: false });
   const drag = useRef<{ x: number; left: number; moved: number; last: number; v: number } | null>(null);
 
-  const panels = () => Array.from(track.current?.querySelectorAll<HTMLElement>(":scope > .hm-note") ?? []);
-  const go = useCallback((i: number) => {
-    const t = track.current;
-    const list = Array.from(t?.querySelectorAll<HTMLElement>(":scope > .hm-note") ?? []);
-    const card = list[Math.min(list.length - 1, Math.max(0, i))];
-    if (!t || !card) return;
-    const pad = parseFloat(getComputedStyle(t).scrollPaddingLeft) || 0;
+  const glide = (left: number) => {
     const reduce = document.documentElement.dataset.motion === "reduce";
-    t.scrollTo({ left: card.offsetLeft - pad, behavior: reduce ? "auto" : "smooth" });
-  }, []);
+    track.current?.scrollTo({ left, behavior: reduce ? "auto" : "smooth" });
+  };
+  const go = (i: number) => {
+    const list = track.current ? stops(track.current) : [];
+    const left = list[Math.min(list.length - 1, Math.max(0, i))];
+    if (left !== undefined) glide(left);
+  };
+  /**
+   * One card along, from where the track is now. Several cards show at once,
+   * so the last few can never reach the leading edge: stepping by position,
+   * not by the card being counted, is what lets Previous leave the end.
+   */
+  const step = (dir: 1 | -1) => {
+    const t = track.current;
+    if (!t) return;
+    const list = stops(t);
+    const here = t.scrollLeft;
+    const left = dir > 0 ? list.find((s) => s > here + 2) : list.findLast((s) => s < here - 2);
+    if (left !== undefined) glide(left);
+  };
 
   useEffect(() => {
     const t = track.current;
@@ -48,19 +73,21 @@ export function CaseTrack({ cases, labels, hint }: { cases: CaseNote[]; labels: 
       raf = 0;
       const max = Math.max(1, t.scrollWidth - t.clientWidth);
       setProgress(Math.min(1, Math.max(0, t.scrollLeft / max)));
-      const pad = parseFloat(getComputedStyle(t).scrollPaddingLeft) || 0;
-      const line = t.scrollLeft + pad;
+      const start = t.scrollLeft <= 2;
+      const end = t.scrollLeft >= max - 2;
+      setEnds((e) => (e.start === start && e.end === end ? e : { start, end }));
+      const list = stops(t);
       let best = 0;
       let bestD = Infinity;
-      panels().forEach((c, i) => {
-        const d = Math.abs(c.offsetLeft - line);
+      list.forEach((left, i) => {
+        const d = Math.abs(left - t.scrollLeft);
         if (d < bestD) {
           bestD = d;
           best = i;
         }
       });
       // At the very end the last panel is the one being read.
-      setActive(t.scrollLeft >= max - 2 ? panels().length - 1 : best);
+      setActive(end ? list.length - 1 : best);
     };
     const on = () => {
       if (!raf) raf = requestAnimationFrame(measure);
@@ -84,10 +111,10 @@ export function CaseTrack({ cases, labels, hint }: { cases: CaseNote[]; labels: 
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") {
           e.preventDefault();
-          go(active + 1);
+          step(1);
         } else if (e.key === "ArrowLeft") {
           e.preventDefault();
-          go(active - 1);
+          step(-1);
         } else if (e.key === "Home") {
           e.preventDefault();
           go(0);
@@ -177,8 +204,8 @@ export function CaseTrack({ cases, labels, hint }: { cases: CaseNote[]; labels: 
             type="button"
             className="hm-tool hm-tool--icon"
             aria-label="Previous"
-            onClick={() => go(active - 1)}
-            disabled={active === 0}
+            onClick={() => step(-1)}
+            disabled={ends.start}
           >
             <Arrow className="rotate-180" />
           </button>
@@ -186,8 +213,8 @@ export function CaseTrack({ cases, labels, hint }: { cases: CaseNote[]; labels: 
             type="button"
             className="hm-tool hm-tool--icon"
             aria-label="Next"
-            onClick={() => go(active + 1)}
-            disabled={active === cases.length - 1}
+            onClick={() => step(1)}
+            disabled={ends.end}
           >
             <Arrow />
           </button>
