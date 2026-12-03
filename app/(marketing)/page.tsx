@@ -1,10 +1,11 @@
-import { AccessSection } from "@/components/home/access-section";
+import { AltitudeRail } from "@/components/home/altitude-rail";
 import { BuiltOn } from "@/components/home/built-on";
-import { FaqSection } from "@/components/home/faq-section";
-import { GpuSection } from "@/components/home/gpu-section";
+import { CasesSection } from "@/components/home/cases-section";
+import { FiguresSection } from "@/components/home/figures-section";
+import { GrowSection } from "@/components/home/grow-section";
 import { Hero } from "@/components/home/hero";
-import { IndustriesSection } from "@/components/home/industries-section";
-import { Climb } from "@/components/home/sections";
+import { Close, FaqSection } from "@/components/home/sections";
+import { StartSection } from "@/components/home/start-section";
 import { TrustSection } from "@/components/home/trust-section";
 import { WhatSection } from "@/components/home/what-section";
 import { WhySection } from "@/components/home/why-section";
@@ -20,8 +21,9 @@ export const metadata = pageMetadata({
 });
 
 /**
- * The home page: an executive overview. Each block answers one question a
- * first visit brings and links to the page that owns the detail.
+ * The home page: a corporate overview. Below the hero each block answers
+ * one question a first visit brings, as one instrument reading the same
+ * valley, and links to the page that owns the detail.
  */
 export default function HomePage() {
   return (
@@ -29,28 +31,31 @@ export default function HomePage() {
       <Hero />
       <BuiltOn />
 
-      {/* What we do: the company in a sentence, and everything it provides. */}
+      {/* What we do: Run, Build and Scale as three elevations of one platform. */}
       <WhatSection />
 
-      {/* The GPU we run, how to use it and what comes next. */}
-      <GpuSection />
-
-      {/* Why here and not a cloud abroad. */}
+      {/* Why here and not a cloud abroad, on one switch. */}
       <WhySection />
 
-      {/* How data is protected: built for regulated sectors. */}
+      {/* The figures we stand behind, each with its limit. */}
+      <FiguresSection />
+
+      {/* How workload data is protected, and what does leave Nepal. */}
       <TrustSection />
 
-      {/* Who it is for. */}
-      <IndustriesSection />
+      {/* What the platform is for: illustrative workloads. */}
+      <CasesSection />
 
-      {/* How to get access, and how billing works. */}
-      <AccessSection />
+      {/* Where to begin, and how to move up. */}
+      <GrowSection />
 
-      {/* The questions a first visit leaves. */}
+      {/* What happens after the button. */}
+      <StartSection />
+
       <FaqSection />
+      <Close />
 
-      <Climb />
+      <AltitudeRail items={HOME.rail} />
     </Page>
   );
 }

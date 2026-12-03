@@ -1,143 +1,1269 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   The home page below the hero (components/home/*): an executive overview,
-   set in the same language as the inner pages. Nearly all of it is utility
-   classes in the components; what is here could not be said that way.
+   The home page below the hero (components/home/*): "instruments of the
+   valley". Every section is a different instrument reading the same real
+   place, in one vocabulary: dot-matrix, survey contours, mono labels and
+   figure captions. Nothing here is glass; hydro is a signal, cyan is water
+   and data in motion, amber is what lies outside the line.
+
+   Every rule is prefixed hm- so nothing leaks to the inner pages.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* ── Why CoreValley (why-section.tsx): the column that is ours ───────────── */
-.why-here {
-  background: var(--hydro-wash);
-}
-@media (min-width: 48rem) {
-  .why thead .why-here {
-    border-radius: var(--r-md) var(--r-md) 0 0;
-  }
-  .why tbody tr:last-child .why-here {
-    border-radius: 0 0 var(--r-md) var(--r-md);
-  }
-}
-
-/* ── Private AI (assistant-section.tsx) ───────────────────────────────────── */
-.pa-window {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-.pa-bar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.1rem 1.5rem;
-  border-bottom: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
-}
-.pa-thread-wrap {
-  min-height: 17.5rem;
-  padding: 1.5rem;
-}
-/* The first question shows by default (and where :has is not supported). */
-.pa-thread {
-  display: none;
-  flex-direction: column;
-  gap: 1rem;
-}
-.pa-thread[data-a="q1"] {
-  display: flex;
-}
-.pa:has(#pa-q2:checked, #pa-q3:checked) .pa-thread[data-a="q1"] {
-  display: none;
-}
-.pa:has(#pa-q2:checked) .pa-thread[data-a="q2"],
-.pa:has(#pa-q3:checked) .pa-thread[data-a="q3"] {
-  display: flex;
-}
-.pa-you {
-  align-self: flex-end;
-  max-width: 85%;
-  padding: 0.7rem 1.05rem;
-  border-radius: 1.25rem 1.25rem 0.35rem 1.25rem;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-.pa-ai {
-  display: flex;
-  align-self: flex-start;
-  max-width: 94%;
-  flex-direction: column;
-  gap: 0.55rem;
-  color: var(--ink);
-  font-size: 0.9375rem;
-  line-height: 1.55;
-}
-.pa-ai [lang="ne"] {
-  font-size: 1rem;
-  line-height: 1.65;
-}
-.pa-source {
-  margin-top: 0.35rem;
-  font-size: 0.8125rem;
+/* ── Shared pieces ────────────────────────────────────────────────────────── */
+.hm-fig {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
   color: var(--ink-3);
 }
-.pa-suggest {
-  padding: 1.1rem 1.5rem 1.4rem;
-  border-top: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
-}
-.pa-chip {
-  position: relative;
+.hm-chip {
   display: inline-flex;
   align-items: center;
-  min-height: 2.75rem;
-  padding: 0 1.05rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in oklch, var(--ink) 14%, transparent);
-  background: color-mix(in oklch, var(--ink) 4%, transparent);
-  color: var(--ink-2);
-  font-size: 0.875rem;
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-small);
   font-weight: 500;
-  cursor: pointer;
+  color: var(--ink-2);
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out);
+}
+.hm-chip:hover,
+.hm-chip:focus-visible {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: color-mix(in oklch, var(--ink) 6%, transparent);
+}
+
+/* Inverted ground: the other theme's surface and ink, for one section. */
+:root[data-theme="dark"] .hm-paper {
+  color-scheme: light;
+  --bg: oklch(0.955 0.006 150);
+  --bg-raised: oklch(0.99 0.003 150);
+  --bg-sunken: oklch(0.92 0.008 150);
+  --line: oklch(0.82 0.01 200);
+  --line-soft: oklch(0.88 0.008 200);
+  --line-strong: oklch(0.55 0.014 240);
+  --ink: oklch(0.2 0.015 250);
+  --ink-2: oklch(0.38 0.015 250);
+  --ink-3: oklch(0.48 0.014 250);
+  --ink-4: oklch(0.62 0.012 250);
+  --hydro: oklch(0.5 0.14 152);
+  --hydro-ink: oklch(0.44 0.13 152);
+  --on-hydro: oklch(0.99 0.01 150);
+  --hydro-wash: oklch(0.5 0.14 152 / 0.1);
+  --dot-off: oklch(0.76 0.012 220);
+  --glow-2: oklch(0.56 0.11 220);
+  --warn: oklch(0.52 0.13 60);
+}
+:root[data-theme="light"] .hm-paper,
+:root:not([data-theme]) .hm-paper {
+  color-scheme: dark;
+  --bg: oklch(0.17 0.012 250);
+  --bg-raised: oklch(0.22 0.012 250);
+  --bg-sunken: oklch(0.13 0.01 250);
+  --line: oklch(0.32 0.012 252);
+  --line-soft: oklch(0.26 0.01 252);
+  --line-strong: oklch(0.55 0.014 252);
+  --ink: oklch(0.96 0.005 250);
+  --ink-2: oklch(0.8 0.01 250);
+  --ink-3: oklch(0.69 0.012 252);
+  --ink-4: oklch(0.52 0.012 252);
+  --hydro: oklch(0.84 0.19 150);
+  --hydro-ink: oklch(0.88 0.15 150);
+  --on-hydro: oklch(0.2 0.04 150);
+  --hydro-wash: oklch(0.84 0.19 150 / 0.12);
+  --dot-off: oklch(0.42 0.02 252);
+  --glow-2: oklch(0.84 0.11 205);
+  --warn: oklch(0.83 0.13 75);
+}
+.hm-paper {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* ── What we do: three elevations (strata.tsx) ───────────────────────────── */
+.hm-strata {
+  padding-block: clamp(2rem, 4vw, 3.5rem) var(--section-y);
+}
+.hm-strata__canvas {
+  aspect-ratio: 5 / 4;
+  width: 100%;
+}
+/* A wide, tall screen: the stage holds for about a screen while the bands
+   light (strata.tsx sets data-pinned once it is listening to scroll). */
+@media (min-width: 64rem) and (min-height: 46rem) {
+  :root[data-motion="full"][data-js] .hm-strata {
+    height: calc(100svh + 105vh);
+    padding-block: 0;
+  }
+  :root[data-motion="full"][data-js] .hm-strata__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-top: calc(var(--header-h) + 1.5rem);
+    padding-bottom: 1.5rem;
+  }
+  :root[data-motion="full"][data-js] .hm-strata__canvas {
+    aspect-ratio: auto;
+    height: min(74svh, 46rem);
+  }
+}
+.hm-layers {
+  position: relative;
+}
+.hm-layer {
+  position: relative;
+  padding: clamp(1rem, 2.2svh, 1.5rem) 0 clamp(1rem, 2.2svh, 1.5rem) 1.5rem;
+  border-top: 1px solid var(--line);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.hm-layer:last-child {
+  border-bottom: 1px solid var(--line);
+}
+/* The line that joins the three layers, and the mark on it. */
+.hm-layer::before {
+  content: "";
+  position: absolute;
+  left: 0.21875rem;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line);
+}
+.hm-layer__mark {
+  position: absolute;
+  left: 0;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--bg);
+  border: 1.5px solid var(--ink-3);
   transition:
     background-color var(--dur-short) var(--ease-out),
     border-color var(--dur-short) var(--ease-out),
-    color var(--dur-short) var(--ease-out);
+    box-shadow var(--dur-short) var(--ease-out);
 }
-.pa-chip:hover {
-  background: color-mix(in oklch, var(--ink) 9%, transparent);
+.hm-layer[data-layer="scale"] {
+  --tone: var(--hydro);
+}
+.hm-layer[data-layer="build"] {
+  --tone: var(--glow-2);
+}
+.hm-layer[data-layer="run"] {
+  --tone: var(--ink);
+}
+.hm-layer[data-active] .hm-layer__mark {
+  background: var(--tone);
+  border-color: var(--tone);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--tone) 22%, transparent);
+}
+.hm-layer[data-dim] {
+  opacity: 0.5;
+}
+.hm-layer__name {
+  font-size: clamp(2rem, 1.4rem + 2.2svh, 3.25rem);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
   color: var(--ink);
 }
-.pa-chip:has(input:checked) {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
+
+/* ── Why CoreValley: the switch and its rows (here-abroad.tsx) ───────────── */
+.hm-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 22rem);
+  height: 3.5rem;
+  padding: 0;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--bg-sunken);
+  cursor: pointer;
+  touch-action: pan-y;
+  user-select: none;
 }
-.pa-chip:has(input:focus-visible) {
+.hm-switch:focus-visible {
+  outline: 2px solid var(--hydro);
+  outline-offset: 3px;
+}
+.hm-switch__thumb {
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: calc(50% - 3px);
+  border-radius: calc(var(--r-sm) - 3px);
+  background: var(--warn);
+  transition:
+    translate var(--dur-spring-smooth) var(--ease-spring),
+    background-color var(--dur-base) var(--ease-out);
+}
+.hm-why[data-side="here"] .hm-switch__thumb {
+  translate: 100% 0;
+  background: var(--hydro);
+}
+.hm-switch__side {
+  position: relative;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  transition: color var(--dur-short) var(--ease-out);
+}
+.hm-switch__side[data-on] {
+  color: var(--on-hydro);
+}
+:root[data-theme="dark"] .hm-why[data-side="abroad"] .hm-switch__side[data-on] {
+  color: oklch(0.2 0.04 75);
+}
+.hm-why__row {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+}
+.hm-why__row:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.hm-why__n {
+  grid-row: span 2;
+  padding-top: 0.35em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+.hm-why__topic {
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.hm-why__value {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+.hm-why__answer {
+  font-size: var(--fs-title-2);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  transition: color var(--dur-base) var(--ease-out);
+}
+/* A long answer wraps; the decoding line keeps to the same box. */
+.hm-why__answer > span {
+  display: block;
+  white-space: pre-wrap;
+}
+.hm-why[data-side="abroad"] .hm-why__answer {
+  color: var(--warn);
+}
+.hm-why__note {
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+@media (min-width: 48rem) {
+  .hm-why__row {
+    grid-template-columns: 2.25rem 12rem minmax(0, 1fr);
+    align-items: first baseline;
+    padding: 1.4rem 0;
+  }
+  .hm-why__n {
+    grid-row: auto;
+    padding-top: 0;
+  }
+}
+
+/* ── Infrastructure, in figures (figures-section.tsx, instruments.tsx) ───── */
+.hm-panel {
+  display: grid;
+  border: 1px solid var(--line);
+}
+.hm-panel__cell {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1.5rem;
+  padding: clamp(1.25rem, 3vw, 2.25rem);
+  border-top: 1px solid var(--line);
+}
+.hm-panel__cell:first-child {
+  border-top: 0;
+}
+@media (min-width: 64rem) {
+  .hm-panel {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3.5fr) minmax(0, 3.5fr);
+  }
+  .hm-panel__cell {
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .hm-panel__cell:first-child {
+    border-left: 0;
+  }
+  .hm-panel__cell:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+}
+.hm-big {
+  font-size: var(--fs-display-2);
+  line-height: 0.95;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+/* A small control that looks like one: mono, squared, with a lamp. */
+.hm-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+.hm-tool:hover {
+  background: color-mix(in oklch, var(--ink) 7%, transparent);
+  border-color: var(--ink);
+}
+.hm-tool:focus-visible {
   outline: 2px solid var(--hydro);
   outline-offset: 2px;
 }
-@media (min-width: 40rem) {
-  .pa-bar {
-    padding: 1.2rem 1.75rem;
+.hm-tool__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--ink-4);
+}
+.hm-tool[data-live] .hm-tool__dot,
+.hm-tool[aria-expanded="true"] .hm-tool__dot {
+  background: var(--hydro);
+  box-shadow: 0 0 0 4px var(--hydro-wash);
+}
+.hm-dial {
+  touch-action: pan-y;
+}
+.hm-dial__ticks {
+  stroke: var(--dot-off);
+  stroke-width: 1.4;
+  fill: none;
+}
+.hm-dial__months {
+  stroke: var(--ink-3);
+  stroke-width: 1.6;
+  fill: none;
+}
+.hm-dial__mark {
+  stroke: var(--warn);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+.hm-dial__hand {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  opacity: 0;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.hm-dial__hand[data-live] {
+  opacity: 1;
+}
+.hm-day {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-spring-smooth) var(--ease-spring);
+}
+.hm-day[data-open] {
+  grid-template-rows: 1fr;
+}
+.hm-day__inner {
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 0s var(--dur-spring-smooth);
+}
+.hm-day[data-open] .hm-day__inner {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.hm-day__hour {
+  position: relative;
+  height: 2.25rem;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+}
+.hm-day__hour > span {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--warn);
+}
+.hm-meter__time {
+  font-family: var(--font-mono);
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.hm-meter__bar {
+  position: relative;
+  height: 0.75rem;
+  margin-bottom: 1.6rem;
+  background: var(--bg-sunken);
+  border: 1px solid var(--line);
+}
+.hm-meter__fill {
+  position: absolute;
+  inset: 0;
+  background: var(--hydro);
+  transform-origin: left center;
+  scale: 0 1;
+}
+.hm-meter__min {
+  position: absolute;
+  top: -0.35rem;
+  bottom: -0.35rem;
+  width: 1.5px;
+  background: var(--ink);
+}
+.hm-meter__min > i {
+  position: absolute;
+  top: calc(100% + 0.3rem);
+  left: 0;
+  translate: -50% 0;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  font-style: normal;
+  color: var(--ink-3);
+}
+.hm-hydro {
+  display: grid;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: 4px;
+}
+.hm-hydro > span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dot-off);
+}
+.hm-hydro > span[data-on] {
+  background: var(--hydro);
+}
+/* Water moving through the lit dots, left to right, only on screen. */
+:root[data-motion="full"] .hm-hydro[data-play] > span[data-on] {
+  animation: hm-flow 2.6s linear infinite;
+  animation-delay: calc(var(--k) * 104ms);
+}
+@keyframes hm-flow {
+  0%,
+  78%,
+  100% {
+    background: var(--hydro);
   }
-  .pa-thread-wrap {
-    min-height: 16rem;
-    padding: 1.75rem;
-  }
-  .pa-suggest {
-    padding: 1.2rem 1.75rem 1.5rem;
+  86% {
+    background: var(--glow-2);
   }
 }
-/* A picked question arrives, then its answer, line by line. */
-:root[data-motion="full"] .pa-thread .pa-you {
-  animation: pa-in 420ms var(--ease-out) both;
+
+/* ── Trust and data: the boundary (boundary-map.tsx) ─────────────────────── */
+.hm-map {
+  position: relative;
+  aspect-ratio: 640 / 545;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--bg-sunken);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: pan-y;
 }
-:root[data-motion="full"] .pa-thread .pa-ai > p {
-  animation: pa-in 520ms var(--ease-out) both;
-  animation-delay: calc(320ms + var(--i, 0) * 140ms);
+.hm-map__land path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 0.7;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
 }
-@keyframes pa-in {
-  from {
+.hm-map__land path[data-index] {
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+.hm-map__land path[data-accent] {
+  stroke: var(--hydro);
+  stroke-width: 1.3;
+  opacity: 0.9;
+}
+.hm-map__land--out path {
+  opacity: 0.16;
+}
+.hm-map__ring {
+  fill: none;
+  stroke: var(--hydro);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition:
+    stroke-width var(--dur-short) var(--ease-out),
+    stroke var(--dur-short) var(--ease-out);
+}
+:root[data-motion="full"] .hm-map__ring {
+  animation: hm-ring 40s linear infinite;
+}
+@keyframes hm-ring {
+  to {
+    stroke-dashoffset: -400;
+  }
+}
+.hm-map[data-part="ring"] .hm-map__ring,
+.hm-map[data-held] .hm-map__ring {
+  stroke-width: 3;
+}
+.hm-map__account path {
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 5;
+  opacity: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+.hm-map__account circle {
+  fill: var(--bg-sunken);
+  stroke: var(--warn);
+  stroke-width: 1.5;
+}
+.hm-map[data-part="account"] .hm-map__account path {
+  opacity: 1;
+  stroke-width: 2.2;
+}
+.hm-map__place rect {
+  fill: var(--ink);
+}
+.hm-map__place text {
+  fill: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+.hm-map__probe path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.6;
+  opacity: 0.35;
+  vector-effect: non-scaling-stroke;
+}
+.hm-map__probe circle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.hm-map__zone {
+  position: absolute;
+  top: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.hm-map__zone--in {
+  left: 1rem;
+  color: var(--hydro-ink);
+}
+:root[data-theme="light"] .hm-map__zone--in {
+  color: var(--hydro);
+}
+.hm-map__zone--out {
+  right: 1rem;
+  color: var(--warn);
+}
+.hm-map__label {
+  position: absolute;
+  translate: -50% 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.hm-map__label--out {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  /* The marker sits on the point; the name runs back toward the map. */
+  translate: calc(-100% + 0.3rem) -0.3rem;
+  color: var(--warn);
+}
+@media (max-width: 40rem) {
+  .hm-map__place text {
+    display: none;
+  }
+  .hm-token {
+    min-height: 2.25rem;
+    padding: 0 0.5rem 0 0.3rem;
+    font-size: 0.6875rem;
+  }
+}
+.hm-map__label--out > i {
+  width: 0.6rem;
+  height: 0.6rem;
+  rotate: 45deg;
+  background: var(--warn);
+}
+.hm-token {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  translate: -0.6rem -50%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem 0 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: color-mix(in oklch, var(--bg) 78%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out);
+}
+.hm-token:hover,
+.hm-token:focus-visible,
+.hm-map[data-part="tokens"] .hm-token {
+  border-color: var(--glow-2);
+  background: var(--bg);
+}
+.hm-token:focus-visible {
+  outline: 2px solid var(--hydro);
+  outline-offset: 2px;
+}
+.hm-token[data-drag] {
+  cursor: grabbing;
+  border-color: var(--glow-2);
+  background: var(--bg);
+  z-index: 2;
+}
+.hm-token__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--glow-2);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--glow-2) 22%, transparent);
+}
+:root[data-motion="full"] .hm-token:not([data-drag]) .hm-token__dot {
+  animation: hm-pulse 3.2s var(--ease-in-out) infinite;
+  animation-delay: calc(var(--k) * 420ms);
+}
+@keyframes hm-pulse {
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in oklch, var(--glow-2) 8%, transparent);
+  }
+}
+.hm-map__held {
+  position: absolute;
+  left: 50%;
+  bottom: 3rem;
+  translate: -50% 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--r-sm);
+  background: var(--hydro);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--on-hydro);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.hm-map[data-held] .hm-map__held {
+  opacity: 1;
+}
+.hm-map__read {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+.hm-commit {
+  padding: 1.15rem 0;
+  border-top: 1px solid var(--line);
+  cursor: default;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.hm-commit:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.hm-commit:focus-visible {
+  outline: 2px solid var(--hydro);
+  outline-offset: 4px;
+}
+.hm-commit__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  flex: none;
+  translate: 0 -0.12em;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-3);
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+.hm-commit[data-part="ring"] {
+  --tone: var(--hydro);
+}
+.hm-commit[data-part="tokens"] {
+  --tone: var(--glow-2);
+}
+.hm-commit[data-part="account"] {
+  --tone: var(--warn);
+}
+.hm-commit[data-on] .hm-commit__dot {
+  background: var(--tone);
+  border-color: var(--tone);
+}
+
+/* ── Use cases: the track of field notes (case-track.tsx) ────────────────── */
+.hm-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-inline: max(var(--page-x), calc((100% - var(--content-max)) / 2));
+  scroll-padding-inline: max(var(--page-x), calc((100% - var(--content-max)) / 2));
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.hm-track::-webkit-scrollbar {
+  display: none;
+}
+.hm-track[data-drag] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.hm-note {
+  display: flex;
+  flex: none;
+  flex-direction: column-reverse;
+  width: min(86vw, 26rem);
+  scroll-snap-align: start;
+  border: 1px solid var(--line);
+  background: color-mix(in oklch, var(--bg-raised) 55%, var(--bg));
+}
+.hm-note__text {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  padding: clamp(1.25rem, 3vw, 2rem);
+}
+.hm-note__art {
+  flex: none;
+  aspect-ratio: 16 / 10;
+  border-bottom: 1px solid var(--line);
+}
+.hm-note__link {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: background-size var(--dur-base) var(--ease-out);
+}
+.hm-note__link:hover,
+.hm-note__link:focus-visible {
+  background-size: 100% 1px;
+}
+.hm-note__row {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+.hm-note__row > dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.hm-note__row > dd {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.hm-note__source {
+  color: var(--ink-3);
+}
+@media (min-width: 56rem) {
+  .hm-track {
+    gap: 1.25rem;
+  }
+  .hm-note {
+    flex-direction: row;
+    width: min(84vw, 62rem);
+  }
+  .hm-note--flip {
+    flex-direction: row-reverse;
+  }
+  .hm-note__art {
+    flex: 0 0 46%;
+    aspect-ratio: auto;
+    min-height: 26rem;
+    border-bottom: 0;
+    border-left: 1px solid var(--line);
+  }
+  .hm-note--flip .hm-note__art {
+    border-left: 0;
+    border-right: 1px solid var(--line);
+  }
+  .hm-note__row {
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+.hm-tool--icon {
+  width: 2.75rem;
+  padding: 0;
+  justify-content: center;
+}
+.hm-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.hm-scrub {
+  position: relative;
+  flex: 1;
+  height: 3.75rem;
+  cursor: ew-resize;
+  touch-action: none;
+}
+.hm-scrub:focus-visible {
+  outline: 2px solid var(--hydro);
+  outline-offset: 4px;
+}
+.hm-scrub > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.hm-scrub__ridge,
+.hm-scrub__walked {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.hm-scrub__walked {
+  stroke: var(--hydro);
+  stroke-width: 2;
+}
+.hm-scrub__thumb {
+  position: absolute;
+  width: 0.9rem;
+  height: 0.9rem;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--hydro);
+  box-shadow: 0 0 0 5px var(--hydro-wash);
+}
+
+/* ── Start small: the ascent (ascent.tsx) ────────────────────────────────── */
+.hm-ascent {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.hm-ascent__ground {
+  color: var(--dot-off);
+}
+.hm-ascent__ground,
+#hm-ascent-dots circle {
+  fill: var(--dot-off);
+}
+.hm-ascent rect.hm-ascent__ground {
+  fill: url(#hm-ascent-dots);
+  opacity: 0.8;
+}
+.hm-ascent__ridge {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.hm-ascent__path {
+  fill: none;
+  stroke: var(--hydro);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Drawn by its dash (pathLength = 1), so no non-scaling stroke here: that
+     would measure the dash on screen and stop the line short. */
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+}
+.hm-ascent__camp path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.hm-ascent__camp .hm-ascent__flag {
+  fill: var(--bg);
+  transition: fill var(--dur-short) var(--ease-out);
+}
+.hm-ascent__camp text {
+  fill: var(--ink-3);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  transition: fill var(--dur-short) var(--ease-out);
+}
+.hm-ascent__camp[data-on] path {
+  stroke: var(--ink);
+}
+.hm-ascent__camp[data-on] .hm-ascent__flag {
+  fill: var(--hydro);
+  stroke: var(--hydro);
+}
+.hm-ascent__camp[data-on] text {
+  fill: var(--ink);
+}
+.hm-ascent__marker circle {
+  fill: var(--hydro);
+}
+.hm-ascent__marker .hm-ascent__halo {
+  fill: var(--hydro);
+  opacity: 0.2;
+}
+.hm-ascent__marker text {
+  fill: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: var(--bg);
+  stroke-width: 5px;
+}
+@media (max-width: 40rem) {
+  .hm-ascent__camp text,
+  .hm-ascent__marker text {
+    font-size: 29px;
+  }
+  .hm-ascent__camp text {
+    translate: 0 -6px;
+  }
+}
+/* The rope: one line under the climb, through all three stages. */
+.hm-rope {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+  border-top: 1px dashed var(--line-strong);
+}
+.hm-rope > span {
+  translate: 0 -50%;
+  padding: 0 1rem;
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--ink-2);
+}
+.hm-camp {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem 0 2rem;
+  border-top: 1px solid var(--line);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+@media (min-width: 48rem) {
+  .hm-camp {
+    padding: 1rem clamp(1rem, 2.4vw, 2rem) 0;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .hm-camp:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+.hm-camp__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink-3);
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+.hm-camp[data-on] .hm-camp__dot {
+  background: var(--hydro);
+  border-color: var(--hydro);
+  box-shadow: 0 0 0 4px var(--hydro-wash);
+}
+.hm-camp__name {
+  font-size: var(--fs-title-1);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.hm-camp__row {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+.hm-camp__row > dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.hm-camp__row > dd {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* ── How to start: the brief and its ticket (brief-composer.tsx) ─────────── */
+.hm-brief {
+  font-size: clamp(1.5rem, 0.95rem + 2.6vw, 2.9rem);
+  line-height: 1.24;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  color: var(--ink);
+  text-wrap: pretty;
+}
+.hm-pick {
+  position: relative;
+  display: inline-block;
+  max-width: calc(100% - 0.5em);
+  vertical-align: bottom;
+}
+.hm-pick > select {
+  max-width: 100%;
+  appearance: none;
+  padding: 0 1.1em 0.04em 0;
+  border: 0;
+  border-bottom: 2px solid var(--hydro);
+  border-radius: 0;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--hydro-ink);
+  cursor: pointer;
+  text-overflow: ellipsis;
+  field-sizing: content;
+}
+:root[data-theme="dark"] .hm-paper .hm-pick > select,
+:root[data-theme="light"] .hm-pick > select {
+  color: var(--hydro);
+}
+.hm-pick > select:focus-visible {
+  outline: 2px solid var(--hydro);
+  outline-offset: 4px;
+}
+.hm-pick > select option {
+  font-size: 1rem;
+  font-weight: 400;
+  color: initial;
+}
+.hm-pick::after {
+  content: "";
+  position: absolute;
+  right: 0.2em;
+  top: 50%;
+  width: 0.34em;
+  height: 0.34em;
+  translate: 0 -70%;
+  rotate: 45deg;
+  border-right: 2px solid var(--hydro);
+  border-bottom: 2px solid var(--hydro);
+  pointer-events: none;
+}
+.hm-ticket {
+  align-self: start;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-raised);
+}
+.hm-ticket__head {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.25rem;
+  border-bottom: 1px dashed var(--line-strong);
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.hm-ticket__step {
+  display: flex;
+  gap: 1.1rem;
+  padding: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+.hm-ticket__step:first-child {
+  border-top: 0;
+}
+.hm-ticket__brief {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--ink);
+}
+.hm-ticket__brief > span,
+.hm-ticket__brief > span > span {
+  white-space: pre-wrap;
+}
+
+/* ── Close: the rim as a field of dots (ridge-field.tsx) ─────────────────── */
+.hm-close {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+}
+.hm-close__field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+  mask-image: linear-gradient(to bottom, transparent, black 18%, black 70%, transparent 98%);
+}
+.hm-close > .container-page {
+  min-height: min(78svh, 46rem);
+  justify-content: flex-end;
+}
+.hm-close__title {
+  max-width: 16ch;
+  font-size: var(--fs-display-2);
+  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+/* ── The rail (altitude-rail.tsx) ────────────────────────────────────────── */
+.hm-rail {
+  display: none;
+}
+@media (min-width: 80rem) {
+  .hm-rail {
+    position: fixed;
+    left: 0.75rem;
+    top: 50%;
+    z-index: 20;
+    display: block;
+    translate: 0 -50%;
     opacity: 0;
-    translate: 0 0.5rem;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      visibility 0s var(--dur-base);
+  }
+  .hm-rail[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .hm-rail__item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 1.75rem;
+  }
+  .hm-rail__tick {
+    width: 0.75rem;
+    height: 1.5px;
+    background: var(--ink-4);
+    transition:
+      width var(--dur-spring-snappy) var(--ease-spring),
+      background-color var(--dur-short) var(--ease-out);
+  }
+  .hm-rail__label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink);
+    opacity: 0;
+    translate: -0.25rem 0;
+    padding: 0.15rem 0.4rem;
+    background: var(--bg);
+    transition:
+      opacity var(--dur-short) var(--ease-out),
+      translate var(--dur-short) var(--ease-out);
+  }
+  .hm-rail__item[aria-current] .hm-rail__tick {
+    width: 1.5rem;
+    background: var(--hydro);
+  }
+  .hm-rail:hover .hm-rail__label,
+  .hm-rail__item:focus-visible .hm-rail__label {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .hm-rail__item:focus-visible {
+    outline: 2px solid var(--hydro);
+    outline-offset: 2px;
   }
 }
