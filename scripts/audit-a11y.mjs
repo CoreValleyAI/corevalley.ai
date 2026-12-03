@@ -1,5 +1,5 @@
 // Accessibility audit (docs/revamp/10): axe-core in headless Chrome over
-// the DevTools protocol, every listed page in both themes, with reduced
+// the DevTools protocol, every listed page (the site is dark only), with reduced
 // motion so nothing is caught mid-animation. Exits 1 on any violation.
 //
 //   node scripts/audit-a11y.mjs --base http://127.0.0.1:4173/base [--wait 3000] [path ...]
@@ -94,7 +94,8 @@ try {
     } catch {}
     await sleep(150);
   }
-  for (const theme of ["light", "dark"]) {
+  // The site is dark only (lib/theme.ts).
+  for (const theme of ["dark"]) {
     for (const page of pages) {
       const target = await (await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" })).json();
       const ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -119,7 +120,7 @@ try {
         (await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true })).result.value;
       await send("Page.enable");
       await send("Page.addScriptToEvaluateOnNewDocument", {
-        source: `try{localStorage.setItem("cv-theme",${JSON.stringify(theme)});localStorage.setItem("cv-motion","reduce")}catch(e){}`,
+        source: `try{localStorage.setItem("cv-motion","reduce")}catch(e){}`,
       });
       await send("Page.navigate", { url: base + page });
       await sleep(wait);

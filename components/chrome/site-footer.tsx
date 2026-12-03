@@ -12,7 +12,6 @@ import { Reservoir } from "@/components/chrome/reservoir";
 import { FOOTER } from "@/copy/en/site";
 import { isExternal } from "@/lib/links";
 import { EngineerSwitch, MotionSwitch } from "./pref-switch";
-import { ThemeToggle } from "./theme-toggle";
 import { ValleyTime } from "./valley-time";
 
 export function SiteFooter() {
@@ -60,7 +59,6 @@ export function SiteFooter() {
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4">
             <EngineerSwitch className="gap-3" />
             <MotionSwitch className="gap-3" />
-            <ThemeToggle />
           </div>
         </div>
       </div>

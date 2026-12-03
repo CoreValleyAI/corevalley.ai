@@ -51,7 +51,7 @@ export const LEGAL: Record<"privacy" | "terms" | "data-residency", LegalPage> = 
           "No analytics, advertising or tracking scripts.",
           "No cookies.",
           "Fonts, images and the 3D terrain come from our own sites, not from third-party servers.",
-          "Your display choices are kept in your browser's local storage, on your device only, and never sent to us: cv-theme (light or dark), cv-motion (whether motion is reduced) and cv-engineer (engineer mode).",
+          "Your display choices are kept in your browser's local storage, on your device only, and never sent to us: cv-motion (whether motion is reduced) and cv-engineer (engineer mode).",
           "While you fill in the contact form, your answers are kept in your browser's session storage (cv-ascent), so a reload does not lose them. They are cleared when the form is sent or the tab is closed.",
         ],
       },

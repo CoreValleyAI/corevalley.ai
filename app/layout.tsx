@@ -63,11 +63,10 @@ export const metadata: Metadata = {
   ...(Object.keys(verification).length ? { verification } : {}),
 };
 
-/* Browser chrome follows the theme: dark by default, the visitor's saved
-   choice once they make one (the bootstrap and lib/theme.ts rewrite it). */
+/* The site is dark only (lib/theme.ts), and so is the browser chrome. */
 export const viewport: Viewport = {
   themeColor: THEME_COLOR.dark,
-  colorScheme: "dark light",
+  colorScheme: "dark",
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -79,7 +78,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
     >
       <head>
-        {/* Theme, motion and engineer-mode preferences, stamped on <html>
+        {/* The theme, and the motion and engineer-mode preferences, stamped on <html>
             before the first paint (lib/theme.ts). */}
         <script dangerouslySetInnerHTML={{ __html: PREFERENCE_BOOTSTRAP }} />
       </head>

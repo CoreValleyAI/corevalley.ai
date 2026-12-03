@@ -27,7 +27,6 @@ import { IndustryGlyph } from "@/components/solutions/industry-glyph";
 import { DotGlyph } from "@/components/system/dot-glyph";
 import { NAV, UI, type NavLink } from "@/copy/en/site";
 import { cn } from "@/lib/cn";
-import { ThemeToggle } from "./theme-toggle";
 import { MotionSwitch } from "./pref-switch";
 
 type PanelId = "products" | "solutions" | "company";
@@ -149,7 +148,6 @@ export function SiteHeader() {
                 <Arrow external />
                 <span className="sr-only"> ({UI.external})</span>
               </a>
-              <ThemeToggle />
               <ButtonLink href={NAV.cta.href} size="sm" className="ml-1 hidden sm:inline-flex" magnetic>
                 {NAV.cta.label}
               </ButtonLink>
@@ -661,10 +659,6 @@ function MobileMenu({ pathname }: { pathname: string }) {
             </a>
 
             <div className="mt-6 flex flex-col gap-5 rounded-card bg-bg-sunken p-5">
-              <div className="flex items-center justify-between">
-                <span className="type-small text-ink">{UI.theme.label}</span>
-                <ThemeToggle />
-              </div>
               <MotionSwitch />
             </div>
           </nav>
