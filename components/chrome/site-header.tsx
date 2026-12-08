@@ -169,12 +169,14 @@ export function SiteHeader() {
         </Panel>
       </header>
 
-      {/* Dim the page under an open panel. */}
+      {/* Dim the page under an open panel. A flat tint, and not there at all
+          when closed: a blur over the whole screen had to be worked out again
+          for every frame the hero drew behind it. */}
       <div
         aria-hidden="true"
         className={cn(
-          "fixed inset-0 z-40 bg-[oklch(0.1_0.01_250/0.18)] backdrop-blur-[2px] transition-opacity duration-[var(--dur-base)] ease-out",
-          panel ? "opacity-100" : "pointer-events-none opacity-0",
+          "fixed inset-0 z-40 bg-[oklch(0.08_0.01_250/0.5)] transition-[opacity,visibility] duration-[var(--dur-base)] ease-out",
+          panel ? "visible opacity-100" : "pointer-events-none invisible opacity-0",
         )}
       />
     </>
@@ -322,8 +324,10 @@ function Panel({
       }}
       className={cn(
         "absolute inset-x-0 top-full hidden px-[max(0.5rem,calc(var(--page-x)-0.875rem))] pt-2 lg:block",
-        "origin-top transition-[clip-path,opacity] duration-[var(--dur-spring-smooth)] ease-spring",
-        open ? "[clip-path:inset(0_0_0_0)] opacity-100" : "pointer-events-none [clip-path:inset(0_0_100%_0)] opacity-0",
+        // Opacity and a small slide only (both cheap to animate), and a closed
+        // panel is not painted at all.
+        "transition-[opacity,visibility] duration-[var(--dur-base)] ease-out",
+        open ? "visible opacity-100" : "pointer-events-none invisible opacity-0",
       )}
     >
       <div

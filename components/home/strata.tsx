@@ -16,6 +16,13 @@
  * the others keep to their names. Elsewhere, and with reduced motion, the
  * whole valley is lit and only pointing changes it.
  *
+ * NOT ON THE PAGE at present (owner, Dec 2026: taken out of "What we do",
+ * to be kept for use somewhere else). To show it again, render
+ * <Strata layers={…} figure={HOME.what.figure} /> the way
+ * components/home/what-section.tsx did before commit that removed it
+ * (git log -- components/home/what-section.tsx); its styles are still in
+ * app/styles/home.css (.hm-strata, .hm-layer).
+ *
  * Cheap per frame (owner, Dec 2026: the first version stuttered while
  * scrolling, because it drew every one of its ~7,900 dots again on each
  * frame). The unlit valley and each band's lit dots are painted once into

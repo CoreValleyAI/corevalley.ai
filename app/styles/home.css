@@ -109,7 +109,6 @@
 }
 .hm-layer__n {
   color: var(--ink-3);
-  transition: color var(--dur-short) var(--ease-out);
 }
 .hm-layer[data-layer="scale"] {
   --tone: var(--hydro);
@@ -134,132 +133,6 @@
   color: var(--ink);
 }
 
-/* ── Why CoreValley: the cut through the valley (core-section.tsx) ───────── */
-/* The drawing stays beside the list where the screen is tall enough to hold it. */
-@media (min-width: 64rem) and (min-height: 44rem) {
-  .hm-why__aside {
-    position: sticky;
-    top: calc(var(--header-h) + 2.5rem);
-    align-self: start;
-  }
-}
-.hm-core {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-  max-width: 34rem;
-}
-.hm-core__layer {
-  --on: 0.9;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.5rem;
-  align-items: end;
-  height: 4rem;
-  cursor: default;
-}
-.hm-core__layer:first-child {
-  height: 9rem;
-}
-/* A phone: less drawing, more room for each label's two lines. */
-@media (max-width: 47.99rem) {
-  .hm-core__layer {
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    height: 4.5rem;
-  }
-}
-.hm-core__layer:nth-child(3) {
-  height: 5rem;
-}
-/* One dot every 8 px, the same grid through every layer. */
-.hm-core__dots {
-  display: block;
-  height: 100%;
-  background: var(--tone);
-  opacity: var(--on);
-  -webkit-mask: radial-gradient(circle at center, #000 0 2.1px, transparent 2.6px) 0 0 / 8px 8px round;
-  mask: radial-gradient(circle at center, #000 0 2.1px, transparent 2.6px) 0 0 / 8px 8px round;
-  transition: opacity var(--dur-base) var(--ease-out);
-}
-.hm-core__layer[data-layer="yours"] {
-  --tone: var(--ink);
-}
-.hm-core__layer[data-layer="platform"] {
-  --tone: var(--glow-2);
-}
-.hm-core__layer[data-layer="gpu"] {
-  --tone: var(--hydro);
-}
-.hm-core__layer[data-layer="site"] {
-  --tone: var(--ink-3);
-}
-.hm-core__layer[data-layer="grid"] {
-  --tone: var(--ink-4);
-}
-.hm-core__label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  padding-bottom: 0.15rem;
-  border-top: 1px solid var(--line);
-  padding-top: 0.5rem;
-  align-self: stretch;
-  justify-content: flex-end;
-}
-.hm-core__layer:first-child .hm-core__label {
-  border-top: 0;
-}
-.hm-core__owner {
-  font-family: var(--font-mono);
-  font-size: var(--fs-kicker);
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--tone);
-}
-.hm-core__layer[data-layer="site"] .hm-core__owner,
-.hm-core__layer[data-layer="grid"] .hm-core__owner {
-  color: var(--ink-3);
-}
-.hm-core__title {
-  font-size: var(--fs-small);
-  line-height: 1.35;
-  color: var(--ink-2);
-  transition: color var(--dur-short) var(--ease-out);
-}
-/* Pointing: at a reason, its layers come forward; at a layer, its reasons are marked. */
-@media (hover: hover) {
-  .hm-why:has(:is(.hm-why__row, .hm-core__layer):hover) .hm-core__layer {
-    --on: 0.22;
-  }
-  .hm-why:has([data-reason="data"]:hover) .hm-core__layer[data-reasons~="data"],
-  .hm-why:has([data-reason="compute"]:hover) .hm-core__layer[data-reasons~="compute"],
-  .hm-why:has([data-reason="platform"]:hover) .hm-core__layer[data-reasons~="platform"],
-  .hm-why:has([data-reason="people"]:hover) .hm-core__layer[data-reasons~="people"],
-  .hm-why:has([data-reason="terms"]:hover) .hm-core__layer[data-reasons~="terms"],
-  .hm-why:has([data-reason="power"]:hover) .hm-core__layer[data-reasons~="power"],
-  .hm-why .hm-core__layer:hover {
-    --on: 1;
-  }
-  .hm-why:has([data-reason="data"]:hover) .hm-core__layer[data-reasons~="data"] .hm-core__title,
-  .hm-why:has([data-reason="compute"]:hover) .hm-core__layer[data-reasons~="compute"] .hm-core__title,
-  .hm-why:has([data-reason="platform"]:hover) .hm-core__layer[data-reasons~="platform"] .hm-core__title,
-  .hm-why:has([data-reason="people"]:hover) .hm-core__layer[data-reasons~="people"] .hm-core__title,
-  .hm-why:has([data-reason="terms"]:hover) .hm-core__layer[data-reasons~="terms"] .hm-core__title,
-  .hm-why:has([data-reason="power"]:hover) .hm-core__layer[data-reasons~="power"] .hm-core__title,
-  .hm-core__layer:hover .hm-core__title {
-    color: var(--ink);
-  }
-  .hm-why:has([data-layer="yours"]:hover) [data-layers~="yours"] :is(.hm-why__n, .hm-why__topic),
-  .hm-why:has([data-layer="platform"]:hover) [data-layers~="platform"] :is(.hm-why__n, .hm-why__topic),
-  .hm-why:has([data-layer="gpu"]:hover) [data-layers~="gpu"] :is(.hm-why__n, .hm-why__topic),
-  .hm-why:has([data-layer="site"]:hover) [data-layers~="site"] :is(.hm-why__n, .hm-why__topic),
-  .hm-why:has([data-layer="grid"]:hover) [data-layers~="grid"] :is(.hm-why__n, .hm-why__topic),
-  .hm-why__row:hover :is(.hm-why__n, .hm-why__topic) {
-    color: var(--hydro);
-  }
-}
-
 /* ── Why CoreValley: the ruled list of reasons (why-section.tsx) ─────────── */
 .hm-why__row {
   display: grid;
@@ -278,7 +151,6 @@
   font-size: var(--fs-kicker);
   letter-spacing: 0.1em;
   color: var(--ink-3);
-  transition: color var(--dur-short) var(--ease-out);
 }
 .hm-why__topic {
   font-family: var(--font-mono);
@@ -287,7 +159,6 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--ink-3);
-  transition: color var(--dur-short) var(--ease-out);
 }
 .hm-why__value {
   display: flex;
@@ -691,7 +562,6 @@
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--ink-3);
-  transition: color var(--dur-short) var(--ease-out);
 }
 .hm-commit[data-part="ring"] {
   --tone: var(--hydro);
@@ -741,16 +611,8 @@
 .hm-note:focus-within {
   border-color: var(--line-strong);
 }
-.hm-note__art {
-  aspect-ratio: 16 / 10;
-  width: 100%;
-  margin-top: 1.25rem;
-  border: 1px solid var(--line);
-  overflow: hidden;
-}
 .hm-note__n {
   color: var(--ink-3);
-  transition: color var(--dur-short) var(--ease-out);
 }
 .hm-note:hover .hm-note__n,
 .hm-note:focus-within .hm-note__n {
@@ -815,7 +677,6 @@
 .hm-step__n {
   align-self: flex-start;
   color: var(--ink-3);
-  transition: color var(--dur-short) var(--ease-out);
 }
 .hm-step:hover .hm-step__n,
 .hm-step:focus-within .hm-step__n {
@@ -964,7 +825,6 @@
   font-weight: 500;
   letter-spacing: 0.1em;
   color: var(--ink-3);
-  transition: color var(--dur-short) var(--ease-out);
 }
 .hm-q__text {
   font-size: clamp(1.2rem, 1rem + 0.9vw, 1.7rem);

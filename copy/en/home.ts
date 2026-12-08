@@ -6,8 +6,8 @@
  * and how an organisation starts. No AI primer and no application demo.
  *
  * Below the hero the sections share one vocabulary (components/home/*):
- * the real valley where a drawing earns its place, plain figures and ruled
- * lists everywhere else. Each is complete and readable before anything
+ * plain figures and ruled lists, and one map of the real valley (Security
+ * and data). Each is complete and readable before anything
  * moves. The site is dark only. GPUs are named generally here; the
  * figures live on /hardware (CTO ruling, 14 Oct 2026). Product names come
  * from the catalogue (copy/en/products.ts), every number from lib/facts.ts,
@@ -18,16 +18,6 @@ import { fact, v } from "@/lib/facts";
 import { INFRASTRUCTURE } from "./infrastructure";
 
 export type TrustId = "residency" | "isolation" | "access" | "training" | "incident" | "account";
-
-/** A reason in "Why CoreValley", and the layers of the drawing it is about. */
-export interface WhyRow {
-  id: string;
-  /** Layer ids of the drawing (components/home/core-section.tsx), space-separated. */
-  layers: string;
-  topic: string;
-  title: string;
-  body: string;
-}
 
 export interface Camp {
   id: "explore" | "build" | "production";
@@ -62,13 +52,18 @@ export const HOME = {
     label: "Built on",
   },
 
-  /** The catalogue as three elevations of one valley, highest first. */
+  /**
+   * The catalogue as three layers, in the Products menu's order. `figure`
+   * and each layer's `band` belong to the valley drawing
+   * (components/home/strata.tsx), which is kept but not on the page.
+   */
   what: {
     kicker: "What we do",
     title: "One platform.",
-    continuation: "Three elevations.",
-    lead: "CoreValley is an AI cloud in the Kathmandu Valley. GPU infrastructure at the base, a managed platform above it, and models in production on top. Start at the level that fits your work.",
-    figure: "Fig. 01 — Kathmandu Valley, elevation. One dot is about 370 m of ground.",
+    continuation: "Three layers.",
+    lead: "CoreValley is an AI cloud in the Kathmandu Valley: models in production, a managed platform to build them on, and the GPU infrastructure underneath. Start at the layer that fits your work.",
+    alongside: "Alongside all three",
+    figure: "Kathmandu Valley, elevation. One dot is about 370 m of ground.",
     layers: [
       {
         id: "run",
@@ -114,60 +109,36 @@ export const HOME = {
     lead: "What you get on CoreValley, whether your organisation is in Kathmandu or on another continent.",
     rows: [
       {
-        id: "data",
-        layers: "yours site",
         topic: "Data",
         title: "One known location",
         body: "Workload data is stored and processed in our datacentre in the Kathmandu Valley, and is not replicated outside Nepal.",
       },
       {
-        id: "compute",
-        layers: "gpu",
         topic: "Compute",
         title: "NVIDIA GPUs, whole or sliced",
         body: "A whole GPU, or a hardware-isolated slice of one, on demand or reserved for a term.",
       },
       {
-        id: "platform",
-        layers: "platform",
         topic: "Platform",
         title: "Managed for you",
         body: "Notebooks, pipelines, training and serving, run and upgraded by us.",
       },
       {
-        id: "people",
-        layers: "yours platform gpu",
         topic: "People",
         title: "Engineers through deployment",
         body: "The people who run the platform can plan, build and run the work with you.",
       },
       {
-        id: "terms",
-        layers: "platform gpu",
         topic: "Terms",
         title: "A firm quote first",
         body: `${v("contact.reply")}, you get a capacity plan and a firm price. You decide after you see it.`,
       },
       {
-        id: "power",
-        layers: "grid",
         topic: "Power",
         title: "A hydropower grid",
         body: `${fact("place.power").footnote} Hydropower is ${v("place.gridHydro")} of the country's installed capacity. That is a share of capacity, not a certificate.`,
       },
-    ] satisfies WhyRow[] as WhyRow[],
-    /** The drawing beside the list: what sits under a customer's work, top to bottom, and who runs it. */
-    core: {
-      figure:
-        "Fig. 02 — What is underneath your work, and who runs it. The surface is a west-to-east section of the Kathmandu Valley.",
-      layers: [
-        { id: "yours", owner: "Yours", title: "Your data, models and applications", reasons: ["data", "people"] },
-        { id: "platform", owner: "Run by us", title: "The managed platform", reasons: ["platform", "people", "terms"] },
-        { id: "gpu", owner: "Run by us", title: "NVIDIA GPUs and storage", reasons: ["compute", "people", "terms"] },
-        { id: "site", owner: "The site", title: "Datacentre: power, cooling, building", reasons: ["data"] },
-        { id: "grid", owner: "The grid", title: "Nepal's hydro-dominated grid", reasons: ["power"] },
-      ],
-    },
+    ] satisfies { topic: string; title: string; body: string }[] as { topic: string; title: string; body: string }[],
     localTitle: "And if you are in Nepal",
     local: [
       {
@@ -222,7 +193,7 @@ export const HOME = {
     title: "You know where your data is,",
     continuation: "and who can reach it.",
     lead: "For any organisation that has to answer both questions, in Nepal or abroad. Your workload data stays in one place, the Kathmandu Valley. Try to drag it out.",
-    figure: "Fig. 03 — Kathmandu Valley, contours every 100 m. Markers are illustrative, not locations.",
+    figure: "Fig. 01 — Kathmandu Valley, contours every 100 m. Markers are illustrative, not locations.",
     inside: "Inside Nepal",
     outside: "Outside Nepal",
     workload: {
