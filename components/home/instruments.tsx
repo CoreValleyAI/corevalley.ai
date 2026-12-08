@@ -1,23 +1,21 @@
-"use client";
-
 /**
  * The one drawn figure of "The valley, in figures." (home, Infrastructure):
- * hydropower's share of Nepal's installed capacity as a hundred dots, with
- * water moving through the lit ones while the strip is on screen.
+ * a share of a whole as a hundred dots, with what it shows said under it.
+ * Still and exact: the lit count is computed, nothing moves. Decorative; the
+ * sentence beside it carries the meaning.
  */
-import { useRef } from "react";
 import { cn } from "@/lib/cn";
-import { usePlay } from "@/lib/motion/hooks";
 
-export function HydroStrip({ share, className }: { share: number; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  usePlay(ref);
+export function ShareStrip({ share, label, className }: { share: number; label: string; className?: string }) {
   const lit = Math.round(share);
   return (
-    <div ref={ref} aria-hidden="true" className={cn("hm-hydro", className)}>
-      {Array.from({ length: 100 }, (_, i) => (
-        <span key={i} data-on={i < lit || undefined} style={{ "--k": i % 25 } as React.CSSProperties} />
-      ))}
-    </div>
+    <figure className={cn("flex flex-col gap-3", className)}>
+      <div aria-hidden="true" className="hm-share">
+        {Array.from({ length: 100 }, (_, i) => (
+          <span key={i} data-on={i < lit || undefined} />
+        ))}
+      </div>
+      <figcaption className="type-caption text-ink-3">{label}</figcaption>
+    </figure>
   );
 }

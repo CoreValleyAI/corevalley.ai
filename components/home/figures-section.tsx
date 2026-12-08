@@ -2,16 +2,18 @@
  * "The valley, in figures." (home, Infrastructure): four facts from
  * lib/facts.ts on one ruled row, each a plain figure with its limit said
  * beside it: the facility's availability commitment, per-second billing
- * with its minimum, the grid's hydro share and the round trip inside the
- * valley. Nothing to operate. No GPU figures here (CTO ruling, 14 Oct 2026)
- * and no rupee amounts.
+ * with its minimum, the size of model one GPU holds and the round trip
+ * inside the valley. Nothing to operate. One GPU figure, worked out from
+ * the card's published memory (owner, Dec 2026, in place of the grid's
+ * hydro share); no GPU counts (CTO ruling, 14 Oct 2026) and no rupee
+ * amounts.
  */
 import { BlinkBar } from "@/components/system/blink-bar";
 import { SectionHead } from "@/components/system/section";
 import { TextLink } from "@/components/system/text-link";
 import { HOME } from "@/copy/en/home";
 import { fact, v } from "@/lib/facts";
-import { HydroStrip } from "./instruments";
+import { ShareStrip } from "./instruments";
 
 const number = (s: string) => Number(s.replace(/[^\d.]/g, "")) || 0;
 
@@ -72,13 +74,11 @@ export function FiguresSection() {
           </Figure>
 
           <Figure
-            label={f.hydro.label}
-            value={v("place.gridHydro")}
-            foot={<HydroStrip share={number(v("place.gridHydro"))} />}
+            label={f.fits.label}
+            value={v("gpu.fits")}
+            foot={<ShareStrip share={(number(v("gpu.fits")) / number(v("gpu.memory"))) * 100} label={f.fits.strip} />}
           >
-            <p>
-              {f.hydro.body} {fact("place.gridHydro").footnote}
-            </p>
+            <p>{f.fits.body}</p>
           </Figure>
 
           <Figure

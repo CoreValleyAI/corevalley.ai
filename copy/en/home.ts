@@ -8,14 +8,17 @@
  * Below the hero the sections share one vocabulary (components/home/*):
  * plain figures and ruled lists, and one map of the real valley (Security
  * and data). Each is complete and readable before anything
- * moves. The site is dark only. GPUs are named generally here; the
- * figures live on /hardware (CTO ruling, 14 Oct 2026). Product names come
+ * moves. The site is dark only. GPUs are named with their headline memory
+ * only (the five layers, and one figure: what fits on one GPU; owner, Dec
+ * 2026); the rest of the figures live on /hardware, and there are no counts
+ * (CTO ruling, 14 Oct 2026). Product names come
  * from the catalogue (copy/en/products.ts), every number from lib/facts.ts,
  * and a disclaimer sits next to its claim (docs/revamp/04 §2a).
  */
 import type { AnyProductSlug } from "@/copy/en/products";
 import { fact, v } from "@/lib/facts";
 import { INFRASTRUCTURE } from "./infrastructure";
+import { STACK } from "./stack";
 
 export type TrustId = "residency" | "isolation" | "access" | "training" | "incident" | "account";
 
@@ -59,10 +62,12 @@ export const HOME = {
    */
   what: {
     kicker: "What we do",
-    title: "One platform.",
-    continuation: "Three layers.",
-    lead: "CoreValley is an AI cloud in the Kathmandu Valley: models in production, a managed platform to build them on, and the GPU infrastructure underneath. Start at the layer that fits your work.",
-    alongside: "Alongside all three",
+    title: STACK.title,
+    continuation: STACK.continuation,
+    lead: "CoreValley runs every layer an AI application stands on, in the Kathmandu Valley: the power, the NVIDIA GPUs, the datacentre and the platform. You bring the models and the application.",
+    credit: "The five layers are NVIDIA's framing, from Jensen Huang.",
+    /* `figure` and `layers` belong to the valley drawing kept in
+       components/home/strata.tsx; nothing on the page reads them. */
     figure: "Kathmandu Valley, elevation. One dot is about 370 m of ground.",
     layers: [
       {
@@ -172,9 +177,10 @@ export const HOME = {
       body: `GPU time is billed ${v("billing.unit").toLowerCase()}, with a ${v("billing.minimum").replace(" seconds", "-second")} minimum per run.`,
       link: { href: "/pricing", label: "How billing works" },
     },
-    hydro: {
-      label: "Power",
-      body: "Our datacentre runs on Nepal's grid. The figure is hydropower's share of the country's installed capacity, not a certificate.",
+    fits: {
+      label: "On one GPU",
+      body: `A language model with 70 billion parameters fits on a single GPU at 8-bit precision, with room left for the conversations it is holding. Each card has ${v("gpu.memory")} of memory (NVIDIA's figure). What fits depends on the model and how it is stored.`,
+      strip: "The model's weights: about half of one card",
     },
     latency: {
       label: "Network",

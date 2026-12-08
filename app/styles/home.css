@@ -280,33 +280,18 @@
   opacity: 0.35;
   cursor: default;
 }
-.hm-hydro {
+.hm-share {
   display: grid;
   grid-template-columns: repeat(25, minmax(0, 1fr));
   gap: 4px;
 }
-.hm-hydro > span {
+.hm-share > span {
   aspect-ratio: 1;
   border-radius: 50%;
   background: var(--dot-off);
 }
-.hm-hydro > span[data-on] {
+.hm-share > span[data-on] {
   background: var(--hydro);
-}
-/* Water moving through the lit dots, left to right, only on screen. */
-:root[data-motion="full"] .hm-hydro[data-play] > span[data-on] {
-  animation: hm-flow 2.6s linear infinite;
-  animation-delay: calc(var(--k) * 104ms);
-}
-@keyframes hm-flow {
-  0%,
-  78%,
-  100% {
-    background: var(--hydro);
-  }
-  86% {
-    background: var(--glow-2);
-  }
 }
 
 /* ── Trust and data: the boundary (boundary-map.tsx) ─────────────────────── */
