@@ -5,7 +5,7 @@ import { GlassLight } from "@/components/system/glass-light";
 import { SectionHead } from "@/components/system/section";
 import { Atlas } from "@/components/use-cases/atlas";
 import { UseCaseCarousel } from "@/components/use-cases/carousel";
-import { findUseCase, HOME_STORIES, INDIA, NEPAL } from "@/copy/en/use-cases";
+import { ALL_CASES, findUseCase, HOME_STORIES, INDIA } from "@/copy/en/use-cases";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -39,7 +39,7 @@ export default function UseCasesPage() {
         <h2 id="featured-title" className="sr-only">
           Featured
         </h2>
-        <UseCaseCarousel cases={featured} label="Featured use cases" size="lg" linkBase="" />
+        <UseCaseCarousel cases={featured} label="Featured use cases" size="lg" />
       </section>
 
       <section aria-labelledby="stories-title" className="pb-[var(--section-y)]">
@@ -51,7 +51,7 @@ export default function UseCasesPage() {
             continuation="Filter by what it runs on."
             size="title-2"
           />
-          <Atlas cases={NEPAL} />
+          <Atlas cases={ALL_CASES} />
           <p className="type-caption text-ink-3">
             &ldquo;Built for&rdquo; describes who could build each one; it does not name customers or partners. The
             pictures are simple illustrations, not real data.

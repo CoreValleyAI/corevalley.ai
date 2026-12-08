@@ -1,7 +1,7 @@
 /**
  * Home — "The valley is coming online." A corporate overview of an AI
  * infrastructure and platform company (owner, Dec 2026): what CoreValley
- * is, the three layers it sells, why here and not abroad, the figures it
+ * is, the three layers it sells, why CoreValley, the figures it
  * stands behind, how workload data is protected, what the platform is for,
  * and how an organisation starts. No AI primer and no application demo.
  *
@@ -91,46 +91,62 @@ export const HOME = {
   },
 
   /**
-   * Here and abroad, on one switch. No prices and no named competitor; the
+   * Why CoreValley, for a customer anywhere (owner, Dec 2026: the earlier
+   * "here, not abroad" comparison read as Nepal-only). Six reasons that hold
+   * wherever the organisation is, then what is particular to Nepal. No
+   * prices, no named competitor and no comparison with another cloud; the
    * latency figure carries its disclaimer (docs/revamp/04 §2a).
    */
   why: {
     kicker: "Why CoreValley",
-    title: "Why here,",
-    continuation: "and not a cloud abroad.",
-    lead: "Flip the switch and read down. Six things change when your AI runs in Nepal.",
-    switch: { label: "Where your AI runs", abroad: "Abroad", here: "Here" },
+    title: "Six reasons,",
+    continuation: "wherever you work.",
+    lead: "What you get on CoreValley, whether your organisation is in Kathmandu or on another continent.",
     rows: [
       {
-        topic: "Workload data",
-        abroad: "Processed outside Nepal",
-        here: "Stored and processed in the Kathmandu Valley",
+        topic: "Data",
+        title: "One known location",
+        body: "Workload data is stored and processed in our datacentre in the Kathmandu Valley, and is not replicated outside Nepal.",
       },
-      { topic: "Invoice", abroad: "US dollars", here: "Nepalese rupees" },
-      { topic: "How you pay", abroad: "International card or wire", here: v("billing.rails") },
-      { topic: "Exchange rate", abroad: "Your cost moves with the dollar", here: "None. You are billed in rupees" },
-      { topic: "Support", abroad: "From abroad", here: "Engineers in Kathmandu, on Nepal time" },
       {
-        topic: "Network distance",
-        abroad: "An international round trip",
-        here: `${v("place.latency")} round trip inside the valley`,
-        note: fact("place.latency").footnote,
+        topic: "Compute",
+        title: "NVIDIA GPUs, whole or sliced",
+        body: "A whole GPU, or a hardware-isolated slice of one, on demand or reserved for a term.",
       },
-    ] satisfies { topic: string; abroad: string; here: string; note?: string }[] as {
-      topic: string;
-      abroad: string;
-      here: string;
-      note?: string;
-    }[],
-    constantsTitle: "And what you get either way",
-    constants: [
-      { title: "NVIDIA GPUs", body: "Whole GPUs or isolated slices of one, on demand or reserved for a term." },
-      { title: "A managed platform", body: "Notebooks, pipelines, training and serving, run and upgraded by us." },
       {
+        topic: "Platform",
+        title: "Managed for you",
+        body: "Notebooks, pipelines, training and serving, run and upgraded by us.",
+      },
+      {
+        topic: "People",
         title: "Engineers through deployment",
         body: "The people who run the platform can plan, build and run the work with you.",
       },
+      {
+        topic: "Terms",
+        title: "A firm quote first",
+        body: `${v("contact.reply")}, you get a capacity plan and a firm price. You decide after you see it.`,
+      },
+      {
+        topic: "Power",
+        title: "A hydropower grid",
+        body: `${fact("place.power").footnote} Hydropower is ${v("place.gridHydro")} of the country's installed capacity. That is a share of capacity, not a certificate.`,
+      },
+    ] satisfies { topic: string; title: string; body: string }[] as { topic: string; title: string; body: string }[],
+    localTitle: "And if you are in Nepal",
+    local: [
+      {
+        title: "Billed in rupees",
+        body: `Invoices in Nepalese rupees, paid by ${v("billing.rails").toLowerCase()}. No exchange rate to plan around.`,
+      },
+      { title: "Support on Nepal time", body: "Engineers in Kathmandu, working the hours you do." },
+      {
+        title: `${v("place.latency")} inside the valley`,
+        body: fact("place.latency").footnote!,
+      },
     ],
+    abroad: { href: "/contact", label: "Outside Nepal? Tell us what you want to run" },
     link: { href: "/company", label: "About the company" },
   },
 
@@ -162,12 +178,16 @@ export const HOME = {
     money: `Billed in ${v("billing.currency")}. Rates are ${v("billing.rates").toLowerCase()}; every request gets a firm quote in rupees ${v("contact.reply").toLowerCase()}.`,
   },
 
-  /** Each commitment matches /trust (copy/en/trust.ts). No certificate is named. */
+  /**
+   * Each commitment matches /trust (copy/en/trust.ts). No certificate is
+   * named. Worded for a customer anywhere (owner, Dec 2026): where the data
+   * is and who can reach it, not "for Nepal's institutions".
+   */
   trust: {
     kicker: "Security and data",
-    title: "Your workload data",
-    continuation: "does not leave Nepal.",
-    lead: "For banks, insurers, hospitals and public bodies that need to know where their data is and who can reach it. Try to drag it out.",
+    title: "You know where your data is,",
+    continuation: "and who can reach it.",
+    lead: "For any organisation that has to answer both questions, in Nepal or abroad. Your workload data stays in one place, the Kathmandu Valley. Try to drag it out.",
     figure: "Fig. 02 — Kathmandu Valley, contours every 100 m. Markers are illustrative, not locations.",
     inside: "Inside Nepal",
     outside: "Outside Nepal",
@@ -222,8 +242,8 @@ export const HOME = {
   cases: {
     kicker: "Use cases",
     title: "What the valley is for.",
-    continuation: "Work worth running close to home.",
-    lead: "Examples of what organisations in Nepal could build on the platform. They are illustrations, not customer deployments.",
+    continuation: "Work that needs real GPUs.",
+    lead: "Examples of what a team could build on the platform. Open one for the detail. They are illustrations, not customer deployments.",
     runs: "Runs on",
     hint: "Drag, scroll or use the arrow keys",
     links: [
@@ -340,7 +360,7 @@ export const HOME = {
   /** The rail beside the page: one mark per section, by its id. */
   rail: [
     { id: "what", label: "Platform" },
-    { id: "why", label: "Why here" },
+    { id: "why", label: "Why CoreValley" },
     { id: "figures", label: "Figures" },
     { id: "trust", label: "Data" },
     { id: "cases", label: "Use cases" },

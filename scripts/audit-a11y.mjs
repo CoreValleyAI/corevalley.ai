@@ -33,6 +33,7 @@ const MAIN = [
   "/platform/",
   "/pricing/",
   "/use-cases/",
+  "/use-cases/ai-agents/",
   "/company/",
   "/trust/",
   "/contact/",

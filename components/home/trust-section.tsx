@@ -1,6 +1,6 @@
 /**
- * "Your workload data does not leave Nepal." (home, Security and data): six
- * commitments, each matching /trust (copy/en/trust.ts) and the
+ * "You know where your data is, and who can reach it." (home, Security and
+ * data): six commitments, each matching /trust (copy/en/trust.ts) and the
  * data-residency page, beside the map that shows them
  * (components/home/boundary-map.tsx). Workload data and account data are
  * told apart, and what leaves Nepal is said plainly. No licence or

@@ -1,21 +1,24 @@
 /**
- * Use cases — what people in Nepal can build, each grounded in one sourced
- * fact (docs/revamp/04 §6). The only home of this subject is /use-cases;
- * the home page shows the featured ones in a carousel, in the owner's order:
- * startups and IT exporters, then banks and wallets, then universities,
- * then voice, language models and training.
+ * Use cases — what teams can build on the platform. /use-cases lists them
+ * all, each has its own page at /use-cases/[slug] (the longer text is in
+ * copy/en/use-case-details.ts), and the home page shows the featured ones.
  *
- * Owner review, 14 Oct 2026: keep it simple. Each story is the problem (one
- * fact with a source), what AI does and who it is for, in plain words, with
- * one calm picture of the outcome (components/use-cases/vignettes.tsx) — a
- * river forecast, a payment flagged, a GPU shared by a class. No pipelines,
- * tool chains, readouts or cluster details, and no "in the valley".
- * `verified: false` facts render with the staging marker until checked
- * against the source (they are secondary-sourced in the plan).
+ * Two groups. NEPAL: work grounded in one sourced fact about Nepal
+ * (docs/revamp/04 §6). ADVANCED (owner, Dec 2026): GPU work that is the same
+ * anywhere in the world — agents, coding assistants, video, weather models,
+ * distillation, evaluation. Those carry no statistic, so none is invented.
+ *
+ * Owner review, 14 Oct 2026: keep it simple. Each story is the problem, what
+ * AI does and who it is for, in plain words, with one calm picture of the
+ * outcome (components/use-cases/vignettes.tsx). No pipelines, tool chains,
+ * readouts or cluster details, and no "in the valley". `verified: false`
+ * facts render with the staging marker until checked against the source
+ * (they are secondary-sourced in the plan).
  *
  * Guardrails (04 §4): no named customers or partners, no "AI predicts
  * earthquakes", no clinical claims beyond triage and decision support, no
- * disaster casualty figures as hooks, "124 mother tongues" (not 123).
+ * disaster casualty figures as hooks. Every story is an illustration, never
+ * a customer deployment.
  */
 import type { ProductSlug } from "./products";
 
@@ -26,7 +29,12 @@ export type Sector =
   | "Voice AI"
   | "LLM inference"
   | "Model training"
-  | "Language"
+  | "AI agents"
+  | "Software"
+  | "Vision"
+  | "Weather"
+  | "Model optimisation"
+  | "Evaluation"
   | "Government"
   | "Energy"
   | "Climate"
@@ -47,7 +55,6 @@ export type Art =
   | "voice"
   | "assistant"
   | "training"
-  | "languages"
   | "records"
   | "forecast"
   | "lakes"
@@ -60,13 +67,13 @@ export interface UseCase {
   title: string;
   /** One line for the carousel. */
   short: string;
-  /** The problem, in one sentence with one number. */
-  fact: string;
-  source: { name: string; url?: string };
-  verified: boolean;
+  /** The problem, in one sentence with one number. Only where there is a source for it. */
+  fact?: string;
+  source?: { name: string; url?: string };
+  verified?: boolean;
   /** What AI does here, in plain words. */
   ai: string;
-  /** Why it is worth running close to home. */
+  /** Why it is worth running on CoreValley. */
   why: string;
   /** Who builds it ("built for", never named customers). */
   who: string;
@@ -187,21 +194,6 @@ export const NEPAL: UseCase[] = [
     workloads: ["River flow", "Demand", "Planning"],
     art: "forecast",
     runsOn: ["reserved", "inferencing", "storage", "services"],
-  },
-  {
-    slug: "language-ai",
-    sector: "Language",
-    title: "Language AI for 124 mother tongues",
-    short: "Models, speech and translation for Nepali, Maithili, Bhojpuri, Tamang, Nepal Bhasa and more.",
-    fact: "Nepal's 2021 census recorded 124 mother tongues; Nepali is the first language of 44.86 % of people.",
-    source: CENSUS,
-    verified: true,
-    ai: "Language models, speech and translation for the languages of Nepal, and reading text written in Devanagari.",
-    why: "Models built close to the speakers can be checked by the speakers.",
-    who: "Universities, language technologists, government digital teams and product companies.",
-    workloads: ["Translation", "Speech", "Reading Devanagari"],
-    art: "languages",
-    runsOn: ["reserved", "inferencing", "mig-slicing", "storage", "services"],
   },
   {
     slug: "public-records",
@@ -355,6 +347,84 @@ export const NEPAL: UseCase[] = [
   },
 ];
 
+/** GPU work that is the same anywhere in the world. No statistic, so none is invented. */
+export const ADVANCED: UseCase[] = [
+  {
+    slug: "ai-agents",
+    sector: "AI agents",
+    title: "AI agents on private models",
+    short: "Agents that plan a task, use your systems and hand the result to a person to approve.",
+    ai: "Breaks a task into steps, looks things up in your systems, drafts the result and stops for a person where you say it must.",
+    why: "An agent reads and writes inside your business. It runs on models and GPUs you can name, not on a shared public service.",
+    who: "Operations, finance and support teams, and the software companies that build for them.",
+    workloads: ["Multi-step tasks", "Tool use", "Human approval"],
+    art: "assistant",
+    runsOn: ["reserved", "inferencing", "storage", "services"],
+  },
+  {
+    slug: "code-assistant",
+    sector: "Software",
+    title: "A coding assistant on your own codebase",
+    short: "Code completion, review and search for your engineers, with the source code kept on your GPUs.",
+    ai: "Completes code, explains unfamiliar modules, drafts tests and reviews changes, knowing your repositories and your conventions.",
+    why: "Source code is the company. The model that reads it runs on capacity held for you, and nothing is used for training.",
+    who: "Software companies, IT exporters, bank engineering teams and product startups.",
+    workloads: ["Completion", "Code review", "Codebase search"],
+    art: "assistant",
+    runsOn: ["reserved", "inferencing", "mig-slicing"],
+  },
+  {
+    slug: "video-understanding",
+    sector: "Vision",
+    title: "Questions asked of video and images",
+    short: "Search hours of footage in plain words, and get the frames that answer the question.",
+    ai: "Describes what is in each scene, finds the moments that match a question and counts, measures or flags what you ask it to.",
+    why: "Footage is heavy and often private. It is processed beside the GPUs, where it is stored, and is not copied elsewhere.",
+    who: "Retailers, manufacturers, broadcasters, city and transport teams, and inspection companies.",
+    workloads: ["Footage search", "Inspection", "Counting"],
+    art: "assistant",
+    runsOn: ["reserved", "inferencing", "storage", "on-demand"],
+  },
+  {
+    slug: "weather-models",
+    sector: "Weather",
+    title: "AI weather models, run at high resolution",
+    short: "Run learned weather models many times over a region, and see the range of what may happen.",
+    ai: "Produces a forecast in minutes on a GPU, so it can be run many times over to show the range of outcomes, not one guess.",
+    why: "Mountain weather is local. Researchers can train and run models on their own region's records, as often as the work needs.",
+    who: "Meteorological services, hydropower and aviation planners, insurers and research groups.",
+    workloads: ["Ensemble forecasts", "Downscaling", "Research"],
+    art: "forecast",
+    runsOn: ["on-demand", "reserved", "storage"],
+  },
+  {
+    slug: "model-distillation",
+    sector: "Model optimisation",
+    title: "Smaller, faster models from large ones",
+    short: "Teach a small model to do one job as well as a large one, and serve it for a fraction of the GPU.",
+    ai: "Uses a large model as the teacher and trains a small one on your task, then shrinks it further so it answers faster.",
+    why: "A small model that fits a GPU slice changes what a product can afford to do. Both models stay with you.",
+    who: "Product teams, AI startups and anyone serving one task at high volume.",
+    workloads: ["Distillation", "Quantisation", "Benchmarks"],
+    art: "training",
+    runsOn: ["on-demand", "reserved", "mig-slicing", "inferencing"],
+  },
+  {
+    slug: "model-evaluation",
+    sector: "Evaluation",
+    title: "Testing a model before it meets customers",
+    short: "Run thousands of test questions against every new version, and read what failed before release.",
+    ai: "Runs your test set against each model version, scores the answers, and sends the doubtful ones to a person to judge.",
+    why: "Test sets are built from real cases, often sensitive ones. They stay beside the model they are testing.",
+    who: "Banks, insurers, health-tech and AI teams that must show their model was checked.",
+    workloads: ["Test suites", "Safety checks", "Regression runs"],
+    art: "payments",
+    runsOn: ["on-demand", "mig-slicing", "storage", "services"],
+  },
+];
+
+export const ALL_CASES: UseCase[] = [...NEPAL, ...ADVANCED];
+
 /** Across the border: framed carefully (04 §6, guardrail 10). */
 export const INDIA = {
   title: "Across the border",
@@ -379,7 +449,11 @@ export const INDIA = {
   ],
 } as const;
 
-/** The home page's carousel, in the owner's order (13 Oct 2026). */
+/**
+ * The home page's track. The owner's order of 13 Oct 2026, without the
+ * mother-tongues story (removed, Dec 2026) and with four of the advanced
+ * ones after training.
+ */
 export const HOME_STORIES = [
   "startups",
   "fraud-and-kyc",
@@ -387,12 +461,35 @@ export const HOME_STORIES = [
   "voice-ai",
   "private-llm",
   "model-training",
+  "ai-agents",
+  "code-assistant",
+  "video-understanding",
+  "weather-models",
   "hydropower-forecasting",
-  "language-ai",
   "public-records",
   "health-triage",
 ] as const;
 
 export function findUseCase(slug: string) {
-  return NEPAL.find((u) => u.slug === slug);
+  return ALL_CASES.find((u) => u.slug === slug);
+}
+
+/** Which variant of a shared picture a story uses (components/use-cases/vignettes.tsx). */
+export function variantFor(slug: string): string | undefined {
+  return (
+    {
+      heritage: "heritage",
+      "migrant-workers": "contract",
+      media: "media",
+      telecom: "telecom",
+      tourism: "tourism",
+      "legal-research": "legal",
+      "ai-agents": "agents",
+      "code-assistant": "code",
+      "video-understanding": "video",
+      "weather-models": "weather",
+      "model-distillation": "distil",
+      "model-evaluation": "evals",
+    } as Record<string, string>
+  )[slug];
 }

@@ -1,14 +1,13 @@
 /**
- * "Why here, and not a cloud abroad." (home, Why CoreValley): the plain
- * differences on one switch (components/home/here-abroad.tsx), then what
- * a customer gets either way. No prices, no named competitor and no speed
- * claim about anyone else; our one figure carries its disclaimer
- * (docs/revamp/04 §2a, §4).
+ * "Six reasons, wherever you work." (home, Why CoreValley): six plain
+ * reasons that hold for a customer anywhere, as a ruled list, then what is
+ * particular to an organisation in Nepal. Nothing to operate. No prices, no
+ * named competitor and no comparison with another cloud; our one latency
+ * figure carries its disclaimer (docs/revamp/04 §2a, §4).
  */
 import { SectionHead } from "@/components/system/section";
 import { TextLink } from "@/components/system/text-link";
 import { HOME } from "@/copy/en/home";
-import { HereAbroad } from "./here-abroad";
 
 export function WhySection() {
   const w = HOME.why;
@@ -20,12 +19,25 @@ export function WhySection() {
         </div>
 
         <div className="flex min-w-0 flex-col gap-14">
-          <HereAbroad rows={[...w.rows]} labels={w.switch} />
+          <ol>
+            {w.rows.map((row, i) => (
+              <li key={row.topic} className="hm-why__row">
+                <span aria-hidden="true" className="hm-why__n">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="hm-why__topic">{row.topic}</span>
+                <div className="hm-why__value">
+                  <h3 className="hm-why__answer">{row.title}</h3>
+                  <p className="type-small max-w-[40rem] text-ink-2">{row.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
 
           <div className="flex flex-col gap-5">
-            <h3 className="type-kicker text-ink-3">{w.constantsTitle}</h3>
+            <h3 className="type-kicker text-ink-3">{w.localTitle}</h3>
             <ul className="grid gap-x-10 sm:grid-cols-3">
-              {w.constants.map((c, i) => (
+              {w.local.map((c, i) => (
                 <li
                   key={c.title}
                   className="flex flex-col gap-2 border-t border-line py-5"
@@ -37,7 +49,10 @@ export function WhySection() {
                 </li>
               ))}
             </ul>
-            <div>
+            <div className="flex flex-wrap items-center gap-x-8 gap-y-3">
+              <TextLink href={w.abroad.href} arrow>
+                {w.abroad.label}
+              </TextLink>
               <TextLink href={w.link.href} arrow>
                 {w.link.label}
               </TextLink>

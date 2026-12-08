@@ -3,8 +3,8 @@
 /**
  * The use-case atlas (S16): every story as a card with its picture of the
  * outcome (components/use-cases/vignettes.tsx), filterable by the product
- * it runs on. Each card is an
- * anchor (#slug) so the home page can link straight to a story. Filtering
+ * it runs on. Each card's title opens the story's own page
+ * (/use-cases/[slug]); the #slug anchors stay for old links. Filtering
  * uses a view transition where the browser has one, so cards glide into
  * their new places instead of jumping.
  */
@@ -12,9 +12,9 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { AppLink } from "@/components/system/app-link";
 import { PRODUCTS, type ProductSlug } from "@/copy/en/products";
-import type { UseCase } from "@/copy/en/use-cases";
+import { variantFor, type UseCase } from "@/copy/en/use-cases";
 import { cn } from "@/lib/cn";
-import { variantFor, Vignette } from "./vignettes";
+import { Vignette } from "./vignettes";
 
 export function Atlas({ cases }: { cases: UseCase[] }) {
   const [filter, setFilter] = useState<ProductSlug | "all">("all");
@@ -75,37 +75,43 @@ export function Atlas({ cases }: { cases: UseCase[] }) {
               />
               <div className="flex flex-1 flex-col gap-4 p-6 md:p-7">
                 <p className="type-kicker text-ink-3">{u.sector}</p>
-                <h3 className="type-title-3">{u.title}</h3>
-                <p className="type-body text-ink">
-                  <span
-                    className={cn(
-                      !u.verified && "underline decoration-warn decoration-dotted decoration-2 underline-offset-4",
-                    )}
-                    title={u.verified ? undefined : "To verify before launch"}
-                  >
-                    {u.fact}
-                  </span>{" "}
-                  <span className="type-caption text-ink-3">
-                    —{" "}
-                    {u.source.url ? (
-                      <a
-                        href={u.source.url}
-                        className="underline decoration-line-strong underline-offset-2 hover:text-ink"
-                      >
-                        {u.source.name}
-                      </a>
-                    ) : (
-                      u.source.name
-                    )}
-                  </span>
-                </p>
+                <h3 className="type-title-3">
+                  <AppLink href={`/use-cases/${u.slug}`} className="hover:underline hover:underline-offset-4">
+                    {u.title}
+                  </AppLink>
+                </h3>
+                {u.fact && u.source ? (
+                  <p className="type-body text-ink">
+                    <span
+                      className={cn(
+                        !u.verified && "underline decoration-warn decoration-dotted decoration-2 underline-offset-4",
+                      )}
+                      title={u.verified ? undefined : "To verify before launch"}
+                    >
+                      {u.fact}
+                    </span>{" "}
+                    <span className="type-caption text-ink-3">
+                      —{" "}
+                      {u.source.url ? (
+                        <a
+                          href={u.source.url}
+                          className="underline decoration-line-strong underline-offset-2 hover:text-ink"
+                        >
+                          {u.source.name}
+                        </a>
+                      ) : (
+                        u.source.name
+                      )}
+                    </span>
+                  </p>
+                ) : null}
                 <dl className="flex flex-col gap-3 border-t border-line pt-4">
                   <div>
                     <dt className="type-kicker text-ink-3">What AI does</dt>
                     <dd className="type-small mt-1 text-ink-2">{u.ai}</dd>
                   </div>
                   <div>
-                    <dt className="type-kicker text-ink-3">Why close to home</dt>
+                    <dt className="type-kicker text-ink-3">Why here</dt>
                     <dd className="type-small mt-1 text-ink-2">{u.why}</dd>
                   </div>
                   <div>

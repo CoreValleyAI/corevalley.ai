@@ -16,10 +16,10 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { AppLink } from "@/components/system/app-link";
 import { Arrow } from "@/components/system/button";
 import { PRODUCTS } from "@/copy/en/products";
-import type { UseCase } from "@/copy/en/use-cases";
+import { variantFor, type UseCase } from "@/copy/en/use-cases";
 import { cn } from "@/lib/cn";
 import { useMotionPref } from "@/lib/theme";
-import { variantFor, Vignette } from "./vignettes";
+import { Vignette } from "./vignettes";
 
 const INTERVAL = 6500;
 const RESUME_AFTER = 14000;
@@ -28,13 +28,10 @@ export function UseCaseCarousel({
   cases,
   label = "Use cases",
   size = "md",
-  linkBase = "/use-cases",
 }: {
   cases: UseCase[];
   label?: string;
   size?: "md" | "lg";
-  /** Where a card's link goes (its #slug is appended). */
-  linkBase?: string;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -185,7 +182,7 @@ export function UseCaseCarousel({
                 <p className="type-kicker text-ink-3">{u.sector}</p>
                 <h3 className="type-title-3 text-balance">
                   <AppLink
-                    href={`${linkBase}#${u.slug}`}
+                    href={`/use-cases/${u.slug}`}
                     className="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none"
                   >
                     {u.title}

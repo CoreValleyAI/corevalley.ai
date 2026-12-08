@@ -84,7 +84,7 @@ export const SOLUTIONS = {
           { title: "Search and support", body: "Product search and chat that understand Nepali." },
         ],
         products: ["on-demand", "inferencing", "mig-slicing"],
-        cases: ["startups", "language-ai"],
+        cases: ["startups", "ai-agents"],
       },
       {
         id: "manufacturing",
@@ -112,7 +112,7 @@ export const SOLUTIONS = {
           { title: "Workshops and AI skills", body: "Hands-on programmes, with our engineers alongside." },
         ],
         products: ["mig-slicing", "on-demand", "services"],
-        cases: ["universities", "himalayan-hazards", "language-ai"],
+        cases: ["universities", "himalayan-hazards", "weather-models"],
       },
       {
         id: "startups",

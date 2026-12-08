@@ -365,52 +365,6 @@
   animation: vg-draw 7s var(--ease-out) infinite both;
 }
 
-/* ── languages ── */
-.vg-langs {
-  display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  justify-content: center;
-  gap: 0.5em;
-}
-.vg-langs li {
-  position: relative;
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0.35em 0.8em;
-  border-radius: 0.7em;
-  border: 1px solid var(--line);
-  background: var(--bg-raised);
-  font-size: 1.1em;
-  line-height: 1.25;
-  color: var(--ink);
-}
-.vg-langs li::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  border: 1px solid color-mix(in oklch, var(--hydro) 60%, transparent);
-  background: var(--hydro-wash);
-  opacity: 0;
-}
-.vg[data-play] .vg-langs li::after {
-  animation: vg-glow 7.2s ease-in-out infinite;
-  animation-delay: calc(var(--i) * 1.2s);
-}
-.vg-langs__en {
-  font-size: 0.7em;
-  color: var(--ink-3);
-}
-.vg-langs li.is-more {
-  justify-content: center;
-  border-style: dashed;
-  background: transparent;
-  font-size: 0.86em;
-  color: var(--ink-3);
-}
-
 /* ── records ── */
 .vg-doc {
   display: grid;

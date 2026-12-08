@@ -47,56 +47,8 @@
   aspect-ratio: 5 / 4;
   width: 100%;
 }
-/* A wide screen: the stage holds for about a screen while the bands light
-   (strata.tsx sets data-pinned once it is listening to scroll). */
-@media (min-width: 64rem) and (min-height: 38rem) {
-  :root[data-motion="full"][data-js] .hm-strata {
-    height: calc(100svh + 105vh);
-    padding-block: 0;
-  }
-  :root[data-motion="full"][data-js] .hm-strata__stage {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    padding-top: calc(var(--header-h) + 1.5rem);
-    padding-bottom: 1.5rem;
-  }
-  :root[data-motion="full"][data-js] .hm-strata__canvas {
-    aspect-ratio: auto;
-    height: min(74svh, 46rem);
-  }
-}
 .hm-layers {
   position: relative;
-}
-/* What a layer says under its name. On a short screen (strata.tsx sets
-   data-compact) the three would not fit beside the valley, so only the
-   open one shows it; the links stay in the tab order and open their layer. */
-.hm-layer__more {
-  display: grid;
-  grid-template-rows: 1fr;
-}
-.hm-layer__more > div {
-  min-height: 0;
-}
-:root[data-motion="full"][data-js] .hm-strata[data-compact] {
-  height: calc(100svh + 150vh);
-}
-.hm-strata[data-compact] .hm-layers {
-  align-self: start;
-}
-.hm-strata[data-compact] .hm-layer__more {
-  grid-template-rows: 0fr;
-  transition: grid-template-rows var(--dur-spring-smooth) var(--ease-spring);
-}
-.hm-strata[data-compact] .hm-layer__more > div {
-  overflow: hidden;
-  /* Room for a link's focus ring inside the clip. */
-  margin: 0 -4px;
-  padding: 0 4px 4px;
-}
-.hm-strata[data-compact] .hm-layer[data-open] .hm-layer__more {
-  grid-template-rows: 1fr;
 }
 .hm-layer {
   position: relative;
@@ -134,57 +86,7 @@
   color: var(--ink);
 }
 
-/* ── Why CoreValley: the switch and its rows (here-abroad.tsx) ───────────── */
-.hm-switch {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  width: min(100%, 22rem);
-  height: 3.5rem;
-  padding: 0;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  background: var(--bg-sunken);
-  cursor: pointer;
-  touch-action: pan-y;
-  user-select: none;
-}
-.hm-switch:focus-visible {
-  outline: 2px solid var(--hydro);
-  outline-offset: 3px;
-}
-.hm-switch__thumb {
-  position: absolute;
-  inset: 3px auto 3px 3px;
-  width: calc(50% - 3px);
-  border-radius: calc(var(--r-sm) - 3px);
-  background: var(--warn);
-  transition:
-    translate var(--dur-spring-smooth) var(--ease-spring),
-    background-color var(--dur-base) var(--ease-out);
-}
-.hm-why[data-side="here"] .hm-switch__thumb {
-  translate: 100% 0;
-  background: var(--hydro);
-}
-.hm-switch__side {
-  position: relative;
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-3);
-  transition: color var(--dur-short) var(--ease-out);
-}
-.hm-switch__side[data-on] {
-  color: var(--on-hydro);
-}
-.hm-why[data-side="abroad"] .hm-switch__side[data-on] {
-  color: oklch(0.2 0.04 75);
-}
+/* ── Why CoreValley: the ruled list of reasons (why-section.tsx) ─────────── */
 .hm-why__row {
   display: grid;
   grid-template-columns: 2.25rem minmax(0, 1fr);
@@ -223,20 +125,6 @@
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink);
-  transition: color var(--dur-base) var(--ease-out);
-}
-/* A long answer wraps; the decoding line keeps to the same box. */
-.hm-why__answer > span {
-  display: block;
-  white-space: pre-wrap;
-}
-.hm-why[data-side="abroad"] .hm-why__answer {
-  color: var(--warn);
-}
-.hm-why__note {
-  font-size: var(--fs-caption);
-  line-height: 1.4;
-  color: var(--ink-3);
 }
 @media (min-width: 48rem) {
   .hm-why__row {
@@ -662,6 +550,7 @@
   user-select: none;
 }
 .hm-note {
+  position: relative;
   display: flex;
   flex: none;
   flex-direction: column;
@@ -687,6 +576,16 @@
 .hm-note__link {
   background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
   transition: background-size var(--dur-base) var(--ease-out);
+}
+/* The whole card opens its story; the product chips stay their own links. */
+.hm-note__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.hm-note__runs a {
+  position: relative;
+  z-index: 1;
 }
 .hm-note__link:hover,
 .hm-note__link:focus-visible {

@@ -5,8 +5,8 @@
  * cards, one per illustrative workload. The track is a native scroller, so
  * a swipe or a trackpad moves it with the platform's own momentum; a mouse
  * can also take hold of it and drag, the arrow keys step through it, and a
- * thin line under it shows how far along it is. The pictures and the full
- * story stay on /use-cases.
+ * thin line under it shows how far along it is. Each card opens its story's
+ * own page (/use-cases/[slug]), where the picture and the full text are.
  *
  * Nothing advances by itself and the page's own scroll is never taken over.
  */
@@ -179,7 +179,7 @@ export function CaseTrack({ cases, labels, hint }: { cases: CaseNote[]; labels: 
               <p className="type-kicker text-right text-ink-3">{c.sector}</p>
             </div>
             <h3 className="type-title-3 mt-10 text-balance text-ink">
-              <AppLink href={`/use-cases#${c.slug}`} className="hm-note__link" draggable={false}>
+              <AppLink href={`/use-cases/${c.slug}`} className="hm-note__link" draggable={false}>
                 {c.title}
               </AppLink>
             </h3>

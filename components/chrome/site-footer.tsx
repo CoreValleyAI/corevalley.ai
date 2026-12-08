@@ -1,14 +1,11 @@
 /**
  * The footer (docs/revamp/03 §2): the Living Mark (the brand mark in dots
  * that fly together and part around the pointer) beside the link columns,
- * Valley Time, the visitor's preferences, then the Reservoir: the
- * CoreValley wordmark drawn in dots, filling with hydro from the bottom like
- * water as the page reaches its end (S3). No call-to-action block: every
+ * Valley Time and the visitor's preferences. No call-to-action block: every
  * page ends with its own.
  */
 import { LivingMark } from "@/components/brand/living-mark";
 import { AppLink } from "@/components/system/app-link";
-import { Reservoir } from "@/components/chrome/reservoir";
 import { FOOTER } from "@/copy/en/site";
 import { isExternal } from "@/lib/links";
 import { EngineerSwitch, MotionSwitch } from "./pref-switch";
@@ -63,9 +60,7 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <Reservoir />
-
-      <div className="container-page flex flex-col gap-3 pb-8 pt-2 md:flex-row md:items-center md:justify-between">
+      <div className="container-page flex flex-col gap-3 pb-8 pt-10 md:flex-row md:items-center md:justify-between">
         <p className="type-caption text-ink-3">{FOOTER.copyright}</p>
         <ul className="flex flex-wrap gap-x-5 gap-y-2">
           {FOOTER.legal.map((l) => (
