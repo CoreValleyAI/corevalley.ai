@@ -19,6 +19,16 @@ import { INFRASTRUCTURE } from "./infrastructure";
 
 export type TrustId = "residency" | "isolation" | "access" | "training" | "incident" | "account";
 
+/** A reason in "Why CoreValley", and the layers of the drawing it is about. */
+export interface WhyRow {
+  id: string;
+  /** Layer ids of the drawing (components/home/core-section.tsx), space-separated. */
+  layers: string;
+  topic: string;
+  title: string;
+  body: string;
+}
+
 export interface Camp {
   id: "explore" | "build" | "production";
   title: string;
@@ -104,36 +114,60 @@ export const HOME = {
     lead: "What you get on CoreValley, whether your organisation is in Kathmandu or on another continent.",
     rows: [
       {
+        id: "data",
+        layers: "yours site",
         topic: "Data",
         title: "One known location",
         body: "Workload data is stored and processed in our datacentre in the Kathmandu Valley, and is not replicated outside Nepal.",
       },
       {
+        id: "compute",
+        layers: "gpu",
         topic: "Compute",
         title: "NVIDIA GPUs, whole or sliced",
         body: "A whole GPU, or a hardware-isolated slice of one, on demand or reserved for a term.",
       },
       {
+        id: "platform",
+        layers: "platform",
         topic: "Platform",
         title: "Managed for you",
         body: "Notebooks, pipelines, training and serving, run and upgraded by us.",
       },
       {
+        id: "people",
+        layers: "yours platform gpu",
         topic: "People",
         title: "Engineers through deployment",
         body: "The people who run the platform can plan, build and run the work with you.",
       },
       {
+        id: "terms",
+        layers: "platform gpu",
         topic: "Terms",
         title: "A firm quote first",
         body: `${v("contact.reply")}, you get a capacity plan and a firm price. You decide after you see it.`,
       },
       {
+        id: "power",
+        layers: "grid",
         topic: "Power",
         title: "A hydropower grid",
         body: `${fact("place.power").footnote} Hydropower is ${v("place.gridHydro")} of the country's installed capacity. That is a share of capacity, not a certificate.`,
       },
-    ] satisfies { topic: string; title: string; body: string }[] as { topic: string; title: string; body: string }[],
+    ] satisfies WhyRow[] as WhyRow[],
+    /** The drawing beside the list: what sits under a customer's work, top to bottom, and who runs it. */
+    core: {
+      figure:
+        "Fig. 02 — What is underneath your work, and who runs it. The surface is a west-to-east section of the Kathmandu Valley.",
+      layers: [
+        { id: "yours", owner: "Yours", title: "Your data, models and applications", reasons: ["data", "people"] },
+        { id: "platform", owner: "Run by us", title: "The managed platform", reasons: ["platform", "people", "terms"] },
+        { id: "gpu", owner: "Run by us", title: "NVIDIA GPUs and storage", reasons: ["compute", "people", "terms"] },
+        { id: "site", owner: "The site", title: "Datacentre: power, cooling, building", reasons: ["data"] },
+        { id: "grid", owner: "The grid", title: "Nepal's hydro-dominated grid", reasons: ["power"] },
+      ],
+    },
     localTitle: "And if you are in Nepal",
     local: [
       {
@@ -188,7 +222,7 @@ export const HOME = {
     title: "You know where your data is,",
     continuation: "and who can reach it.",
     lead: "For any organisation that has to answer both questions, in Nepal or abroad. Your workload data stays in one place, the Kathmandu Valley. Try to drag it out.",
-    figure: "Fig. 02 — Kathmandu Valley, contours every 100 m. Markers are illustrative, not locations.",
+    figure: "Fig. 03 — Kathmandu Valley, contours every 100 m. Markers are illustrative, not locations.",
     inside: "Inside Nepal",
     outside: "Outside Nepal",
     workload: {
@@ -263,10 +297,10 @@ export const HOME = {
       {
         id: "explore",
         title: "Explore",
-        line: "Hosted models and APIs.",
-        need: "An API key. No GPUs to size, start or stop.",
+        line: "A model behind a managed endpoint.",
+        need: "An API key. We run the GPUs behind it.",
         next: "You want your own data or your own model in the loop.",
-        products: ["serverless-apis"],
+        products: ["inferencing"],
       },
       {
         id: "build",
@@ -325,7 +359,7 @@ export const HOME = {
     items: [
       {
         q: "What does CoreValley provide?",
-        a: "GPU compute on NVIDIA hardware, a managed AI platform, model serving and APIs, storage, networking and engineering services, all run from a datacentre in the Kathmandu Valley.",
+        a: "GPU compute on NVIDIA hardware, a managed AI platform, model serving, storage and forward-deployed engineers, all run from a datacentre in the Kathmandu Valley.",
       },
       {
         q: "Can we start now?",

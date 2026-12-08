@@ -1,22 +1,24 @@
 /**
  * "What the valley is for." (home, Use cases): the featured stories of
  * /use-cases (copy/en/use-cases.ts), in the owner's order, as a horizontal
- * track of plain cards (components/home/case-track.tsx). Each card says the
- * work in one plain line; the facts, sources and pictures stay on
- * /use-cases, and no hardware figure appears here (CTO ruling, 14 Oct
- * 2026). Illustrations, never customers (docs/revamp/04 §4).
+ * track of cards (components/home/case-track.tsx). Each card shows the
+ * story's picture and says the work in one plain line; the facts and
+ * sources stay on the story's own page, and no hardware figure appears here
+ * (CTO ruling, 14 Oct 2026). Illustrations, never customers (docs/revamp/04 §4).
  */
 import { SectionHead } from "@/components/system/section";
 import { TextLink } from "@/components/system/text-link";
 import { HOME } from "@/copy/en/home";
 import { ALL_PRODUCTS } from "@/copy/en/products";
-import { findUseCase, HOME_STORIES } from "@/copy/en/use-cases";
+import { findUseCase, HOME_STORIES, variantFor } from "@/copy/en/use-cases";
 import { CaseTrack, type CaseNote } from "./case-track";
 
 export function CasesSection() {
   const c = HOME.cases;
   const notes: CaseNote[] = HOME_STORIES.map((slug) => findUseCase(slug)!).map((u) => ({
     slug: u.slug,
+    art: u.art,
+    variant: variantFor(u.slug),
     sector: u.sector,
     title: u.title,
     line: u.short,

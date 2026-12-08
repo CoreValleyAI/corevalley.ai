@@ -3,7 +3,7 @@
  * (docs/revamp/03 §2). Typed so a later locale (copy/hi, copy/ne) has to
  * provide the same shape.
  */
-import { PRODUCT_CATALOG, PRODUCTS } from "./products";
+import { CATALOG_FDE, PRODUCT_CATALOG, PRODUCTS } from "./products";
 import { v } from "@/lib/facts";
 import { SOLUTIONS } from "./solutions";
 import type { IndustryGlyphName } from "@/components/solutions/industry-glyph";
@@ -21,22 +21,21 @@ export interface NavLink {
 
 /** One line per offering, short enough for the Products panel (and the home page). */
 export const CATALOG_SHORT: Record<string, string> = {
-  "serverless-apis": "Hosted open models, one API call away",
   "managed-inference": "Your models behind a dedicated endpoint",
   "fine-tuning": "Adapt open models to your own data",
   "platform-as-a-service": "A managed AI workspace, run by us",
   orchestration: "Pipelines with Kubeflow, Airflow and Ray",
   applications: "JupyterLab, Spark, Superset and more",
   modelops: "MLflow tracking and registry, Katib tuning",
-  engineering: "Our engineers on your project",
+  fde: "Forward-deployed engineers, inside your team",
   "gpu-as-a-service": "Rent whole GPUs, on demand or reserved",
   "mig-slices": `Up to ${v("gpu.migCount")} isolated GPUs from one`,
-  "infrastructure-as-a-service": "Compute, network and storage, set up for you",
-  "network-as-a-service": `Private networking, ${v("place.latency")} in the valley`,
   storage: "S3-compatible object and file storage",
 };
 
 export interface NavGroup {
+  /** "01", "02", "03". */
+  n: string;
   name: string;
   line: string;
   items: NavLink[];
@@ -45,8 +44,9 @@ export interface NavGroup {
 export const NAV = {
   products: {
     label: "Products",
-    /** The Products panel: Run, Build, Scale. */
+    /** The Products panel: Run, Build, Scale, three offerings each. */
     groups: PRODUCT_CATALOG.map<NavGroup>((g) => ({
+      n: g.n,
       name: g.name,
       line: `${g.title} ${g.continuation}`,
       items: g.items.map((i) => ({
@@ -57,11 +57,13 @@ export const NAV = {
       })),
     })),
     all: { href: "/products", label: "All products" },
-    featured: {
-      href: "/hardware",
-      title: "The GPUs we use",
-      body: "NVIDIA H200 NVL",
-    },
+    /** The engineers beside the catalogue, on the panel's last line. */
+    fde: {
+      href: `/products/${CATALOG_FDE.page}`,
+      label: CATALOG_FDE.name,
+      glyph: CATALOG_FDE.glyph,
+      description: CATALOG_SHORT.fde,
+    } satisfies NavLink as NavLink,
     footer: [
       { href: "/products#compare", label: "Compare products" },
       { href: "/pricing", label: "Pricing" },

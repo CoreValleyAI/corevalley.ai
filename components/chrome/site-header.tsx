@@ -21,7 +21,6 @@ import { AppLink } from "@/components/system/app-link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { Brandmark, Wordmark } from "@/components/brand/logo";
-import { GpuArt } from "@/components/hardware/visuals";
 import { Arrow, ButtonLink } from "@/components/system/button";
 import { IndustryGlyph } from "@/components/solutions/industry-glyph";
 import { DotGlyph } from "@/components/system/dot-glyph";
@@ -377,55 +376,41 @@ function PanelLink({
   );
 }
 
-/** Products: Run, Build and Scale as rows — the group named on the left,
-    its offerings across — with NVIDIA's card in the Scale row and a way
-    to the whole catalogue at the foot. */
+/** Products: Run, Build and Scale as three equal columns of three, each
+    under its index and its one line; then one ruled line for the engineers
+    who work beside them (FDE services) and the ways to the whole catalogue. */
 function ProductsPanel({ pathname }: { pathname: string }) {
   const p = NAV.products;
   let n = 0;
   return (
     <div className="flex flex-col">
-      {p.groups.map((g, gi) => (
-        <div
-          key={g.name}
-          className="grid grid-cols-[10rem_1fr] gap-8 border-t 2xl:grid-cols-[12.5rem_1fr] 2xl:gap-10 border-line py-5 first:border-t-0 first:pt-0"
-        >
-          <div className="flex flex-col gap-1.5 pt-2.5">
-            <p className="type-title-3 text-ink">{g.name}</p>
-            <p className="type-small text-ink-3">{g.line}</p>
-          </div>
-          <div className="grid grid-cols-3 gap-x-6 gap-y-0.5">
-            {g.items.map((l) => (
-              <PanelLink key={l.href} link={l} pathname={pathname} i={n++} compact />
-            ))}
-            {gi === p.groups.length - 1 && (
-              <AppLink
-                href={p.featured.href}
-                transitionTypes={["page"]}
-                className="lg lg-card group flex items-center gap-4 rounded-card p-2.5 pr-4"
-              >
-                <span className="grid h-[4.25rem] w-[6.5rem] shrink-0 place-items-center overflow-hidden rounded-chip bg-bg-sunken">
-                  <GpuArt className="w-[7.5rem]" />
-                </span>
-                <span className="flex min-w-0 flex-col gap-1">
-                  <span className="type-small font-medium text-ink">{p.featured.title}</span>
-                  <span className="type-caption text-ink-3">{p.featured.body}</span>
-                </span>
-              </AppLink>
-            )}
-          </div>
-        </div>
-      ))}
-      <div className="flex items-center justify-between gap-8 border-t border-line pt-5">
-        <div className="flex items-center gap-7">
-          <AppLink
-            href={p.all.href}
-            transitionTypes={["page"]}
-            className="type-small group inline-flex items-center gap-2 font-semibold text-ink"
+      <div className="grid grid-cols-3">
+        {p.groups.map((g) => (
+          <section
+            key={g.name}
+            aria-label={g.name}
+            className="flex flex-col gap-5 border-l border-line px-8 pb-7 first:border-l-0 first:pl-0 last:pr-0"
           >
-            {p.all.label}
-            <Arrow className="transition-transform duration-[var(--dur-spring-snappy)] ease-spring group-hover:translate-x-1" />
-          </AppLink>
+            <header className="flex min-h-[5.5rem] flex-col gap-2">
+              <p className="type-kicker flex items-center gap-3 text-ink-3">
+                <span className="text-hydro">{g.n}</span>
+                {g.name}
+              </p>
+              <p className="type-body max-w-[22ch] font-medium text-ink">{g.line}</p>
+            </header>
+            <div className="flex flex-col gap-0.5 border-t border-line pt-4">
+              {g.items.map((l) => (
+                <PanelLink key={l.href} link={l} pathname={pathname} i={n++} compact />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+      <div className="flex items-center justify-between gap-8 border-t border-line pt-4">
+        <div className="min-w-0">
+          <PanelLink link={p.fde} pathname={pathname} i={n++} compact />
+        </div>
+        <div className="flex shrink-0 items-center gap-7">
           {p.footer.map((l) => (
             <AppLink
               key={l.href}
@@ -436,6 +421,14 @@ function ProductsPanel({ pathname }: { pathname: string }) {
               {l.label}
             </AppLink>
           ))}
+          <AppLink
+            href={p.all.href}
+            transitionTypes={["page"]}
+            className="type-small group inline-flex items-center gap-2 font-semibold text-ink"
+          >
+            {p.all.label}
+            <Arrow className="transition-transform duration-[var(--dur-spring-snappy)] ease-spring group-hover:translate-x-1" />
+          </AppLink>
         </div>
       </div>
     </div>
@@ -599,9 +592,13 @@ function MobileMenu({ pathname }: { pathname: string }) {
                     </ul>
                   </div>
                 ))}
-                <AppLink href="/hardware" onClick={hide} className="flex items-center gap-3 rounded-chip py-2">
-                  <DotGlyph name="hardware" className="size-6" />
-                  <span className="type-body text-ink-2">Hardware · NVIDIA H200 NVL</span>
+                <AppLink
+                  href={NAV.products.fde.href}
+                  onClick={hide}
+                  className="flex items-center gap-3 rounded-chip border-t border-line pt-4 pb-2"
+                >
+                  {NAV.products.fde.glyph && <DotGlyph name={NAV.products.fde.glyph} className="size-6" />}
+                  <span className="type-body text-ink-2">{NAV.products.fde.label}</span>
                 </AppLink>
               </div>
             </details>

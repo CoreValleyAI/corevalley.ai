@@ -5,8 +5,9 @@
  * cards, one per illustrative workload. The track is a native scroller, so
  * a swipe or a trackpad moves it with the platform's own momentum; a mouse
  * can also take hold of it and drag, the arrow keys step through it, and a
- * thin line under it shows how far along it is. Each card opens its story's
- * own page (/use-cases/[slug]), where the picture and the full text are.
+ * thin line under it shows how far along it is. Each card carries its
+ * story's picture (components/use-cases/vignettes.tsx), which moves only
+ * while it is on screen, and opens the story's own page (/use-cases/[slug]).
  *
  * Nothing advances by itself and the page's own scroll is never taken over.
  */
@@ -14,9 +15,13 @@ import { useEffect, useRef, useState } from "react";
 import { AppLink } from "@/components/system/app-link";
 import { Arrow } from "@/components/system/button";
 import { DotText } from "@/components/system/dot-text";
+import { Vignette } from "@/components/use-cases/vignettes";
+import type { Art } from "@/copy/en/use-cases";
 
 export interface CaseNote {
   slug: string;
+  art: Art;
+  variant?: string;
   sector: string;
   title: string;
   line: string;
@@ -178,7 +183,8 @@ export function CaseTrack({ cases, labels, hint }: { cases: CaseNote[]; labels: 
               <DotText text={String(i + 1).padStart(2, "0")} className="hm-note__n h-7" />
               <p className="type-kicker text-right text-ink-3">{c.sector}</p>
             </div>
-            <h3 className="type-title-3 mt-10 text-balance text-ink">
+            <Vignette art={c.art} variant={c.variant} className="hm-note__art" />
+            <h3 className="type-title-3 mt-6 text-balance text-ink">
               <AppLink href={`/use-cases/${c.slug}`} className="hm-note__link" draggable={false}>
                 {c.title}
               </AppLink>
