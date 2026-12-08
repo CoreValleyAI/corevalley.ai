@@ -9,14 +9,14 @@ import { GlassLight } from "@/components/system/glass-light";
 import { KeyFacts } from "@/components/system/key-facts";
 import { Kicker } from "@/components/system/kicker";
 import { SectionHead } from "@/components/system/section";
-import { PRODUCT_CATALOG, PRODUCTS, SERVICE_TAGS } from "@/copy/en/products";
+import { CATALOG_FDE, PRODUCT_CATALOG, PRODUCTS, SERVICE_TAGS } from "@/copy/en/products";
 import { v } from "@/lib/facts";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Products — GPU as a Service, PaaS and serverless AI in Nepal",
+  title: "Products — GPU as a Service, a managed AI platform and managed inference",
   description:
-    "Run, build and scale AI in Nepal: serverless APIs and managed inference, a managed AI platform with MLOps tools, and GPU, infrastructure, network and storage as a service on NVIDIA H200 NVL. Billed in rupees.",
+    "Run, build and scale AI on CoreValley: managed inference, fine-tuning and ModelOps, a managed AI platform, GPUs, MIG slices and storage on NVIDIA H200 NVL, with forward-deployed engineers beside your team.",
   path: "/products",
 });
 
@@ -35,8 +35,9 @@ export default function ProductsPage() {
               Run, build and scale AI <span className="text-ink-3">in Nepal.</span>
             </h1>
             <p className="type-lead measure text-ink-2">
-              From an API call to a whole GPU: serverless and managed inference, a managed AI platform, and GPUs,
-              networking and storage as services — all on NVIDIA H200 NVL, all billed in rupees.
+              Nine products in three groups: managed inference, fine-tuning and ModelOps; a managed AI platform; whole
+              GPUs, slices and storage on NVIDIA H200 NVL. Our forward-deployed engineers work beside your team on any
+              of them.
             </p>
           </div>
           <nav
@@ -97,6 +98,26 @@ export default function ProductsPage() {
           </div>
         </section>
       ))}
+
+      {/* The engineers beside the catalogue. */}
+      <section
+        id={CATALOG_FDE.id}
+        aria-labelledby="fde-title"
+        className="section-y scroll-mt-[var(--header-h)] border-t border-line"
+      >
+        <div className="container-page grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-16">
+          <SectionHead
+            id="fde-title"
+            kicker="Alongside"
+            title="Forward-deployed engineers,"
+            continuation="inside your team."
+            lead="The engineers who run the platform work on your project until the first workload is in production and your team can run it."
+          />
+          <ul>
+            <CatalogCard item={{ ...CATALOG_FDE, id: "fde-card" }} i={0} />
+          </ul>
+        </div>
+      </section>
 
       {/* At a glance. */}
       <section aria-labelledby="glance-title" className="section-y border-t border-line">

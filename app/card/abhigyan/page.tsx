@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { BusinessCard } from "@/components/card/business-card";
+import { CARD_THEME_COLOR } from "@/components/card/theme-color";
+import { ThemeToggle } from "@/components/card/theme-toggle";
 import { ValleyBackdrop } from "@/components/card/valley-backdrop";
-import { ThemeToggle } from "@/components/chrome/theme-toggle";
 import { absoluteUrl } from "@/lib/site";
-import { STORAGE, THEME_COLOR } from "@/lib/theme";
 import "../card.css";
 import { PERSON } from "./person";
 
@@ -36,10 +36,11 @@ export const metadata: Metadata = {
    from side to side and looked broken. Only this page; the rest of the site
    still follows the visitor's setting.
 
-   Theme: the site is dark unless a visitor picks light. A card is opened on
-   someone else's phone, so here it follows their phone's setting until they
-   choose with the toggle (a choice the rest of the site then keeps too). */
-const PAGE_PREFS = `(function(){document.documentElement.setAttribute("data-motion","full");var t=null;try{t=localStorage.getItem(${JSON.stringify(STORAGE.theme)})}catch(e){}if(t==="light"||t==="dark")return;try{var l=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches,v=l?"light":"dark";document.documentElement.setAttribute("data-theme",v);var m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++){m[i].content=l?${JSON.stringify(THEME_COLOR.light)}:${JSON.stringify(THEME_COLOR.dark)};m[i].removeAttribute("media")}}catch(e){}})();`;
+   Theme: the site is dark only. A card is opened on someone else's phone,
+   so here it follows their phone's setting until they choose with the
+   toggle (components/card/theme-toggle.tsx). Nothing is stored: the choice
+   lasts for this view. */
+const PAGE_PREFS = `(function(){document.documentElement.setAttribute("data-motion","full");try{var l=window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches,v=l?"light":"dark";document.documentElement.setAttribute("data-theme",v);var m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++){m[i].content=l?${JSON.stringify(CARD_THEME_COLOR.light)}:${JSON.stringify(CARD_THEME_COLOR.dark)};m[i].removeAttribute("media")}}catch(e){}})();`;
 
 export default function AbhigyanCard() {
   return (

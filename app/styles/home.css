@@ -1,255 +1,935 @@
 /* ══════════════════════════════════════════════════════════════════════════
-   The home page below the hero (components/home/*). One idea per section,
-   on panes of liquid glass (.lg, app/styles/glass.css); the only drawings
-   are the three small ones in "AI in plain words". Loops run only under
-   [data-play] (on screen) with full motion.
+   The home page below the hero (components/home/*). One vocabulary: the
+   real valley where a drawing earns its place, mono labels and index
+   numerals, plain figures and ruled lists everywhere else. Nothing here is
+   glass and nothing inverts the ground: the site is dark only. Hydro is a
+   signal, cyan is water and data in motion, amber is what lies outside the
+   line.
+
+   Every rule is prefixed hm- so nothing leaks to the inner pages.
    ══════════════════════════════════════════════════════════════════════════ */
 
-/* ── AI in plain words (words-section.tsx) ───────────────────────────────── */
-.ai {
-  border-radius: 1rem;
-  border: 1px solid var(--line);
-  background: color-mix(in oklch, var(--bg-sunken) 70%, transparent);
-  padding: 0.5rem 0.75rem;
-}
-.ai-art {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.ai-label {
+/* ── Shared pieces ────────────────────────────────────────────────────────── */
+.hm-fig {
   font-family: var(--font-mono);
-  font-size: 7.5px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  fill: var(--ink-3);
+  font-size: var(--fs-caption);
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
 }
-.ai-q {
-  font-family: var(--font-sans);
-  font-size: 15px;
+.hm-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  color: var(--ink-2);
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out);
+}
+.hm-chip:hover,
+.hm-chip:focus-visible {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: color-mix(in oklch, var(--ink) 6%, transparent);
+}
+
+/* ── What we do: three elevations (strata.tsx) ───────────────────────────── */
+.hm-strata {
+  padding-block: clamp(2rem, 4vw, 3.5rem) var(--section-y);
+}
+.hm-strata__canvas {
+  aspect-ratio: 5 / 4;
+  width: 100%;
+}
+/* A wide screen: the stage holds for three quarters of a screen while the bands light
+   (strata.tsx sets data-pinned once it is listening to scroll). */
+@media (min-width: 64rem) and (min-height: 38rem) {
+  :root[data-motion="full"][data-js] .hm-strata {
+    height: calc(100svh + 75vh);
+    padding-block: 0;
+  }
+  :root[data-motion="full"][data-js] .hm-strata__stage {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    padding-top: calc(var(--header-h) + 1.5rem);
+    padding-bottom: 1.5rem;
+  }
+  :root[data-motion="full"][data-js] .hm-strata__canvas {
+    aspect-ratio: auto;
+    height: min(74svh, 46rem);
+  }
+}
+.hm-layers {
+  position: relative;
+}
+/* What a layer says under its name. On a short screen (strata.tsx sets
+   data-compact) the three would not fit beside the valley, so only the
+   open one shows it; the links stay in the tab order and open their layer. */
+.hm-layer__more {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.hm-layer__more > div {
+  min-height: 0;
+}
+:root[data-motion="full"][data-js] .hm-strata[data-compact] {
+  height: calc(100svh + 105vh);
+}
+.hm-strata[data-compact] .hm-layers {
+  align-self: start;
+}
+.hm-strata[data-compact] .hm-layer__more {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--dur-spring-smooth) var(--ease-spring);
+}
+.hm-strata[data-compact] .hm-layer__more > div {
+  overflow: hidden;
+  /* Room for a link's focus ring inside the clip. */
+  margin: 0 -4px;
+  padding: 0 4px 4px;
+}
+.hm-strata[data-compact] .hm-layer[data-open] .hm-layer__more {
+  grid-template-rows: 1fr;
+}
+.hm-layer {
+  position: relative;
+  padding: clamp(1rem, 2.2svh, 1.5rem) 0;
+  border-top: 1px solid var(--line);
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+.hm-layer:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.hm-layer__n {
+  color: var(--ink-3);
+}
+.hm-layer[data-layer="scale"] {
+  --tone: var(--hydro);
+}
+.hm-layer[data-layer="build"] {
+  --tone: var(--glow-2);
+}
+.hm-layer[data-layer="run"] {
+  --tone: var(--ink);
+}
+.hm-layer[data-active] .hm-layer__n {
+  color: var(--tone);
+}
+.hm-layer[data-dim] {
+  opacity: 0.5;
+}
+.hm-layer__name {
+  font-size: clamp(2rem, 1.4rem + 2.2svh, 3.25rem);
+  line-height: 1;
   font-weight: 600;
-  fill: var(--hydro);
+  letter-spacing: -0.03em;
+  color: var(--ink);
 }
-.ai-dots {
-  fill: none;
-  stroke: var(--ink-3);
+
+/* ── Why CoreValley: the ruled list of reasons (why-section.tsx) ─────────── */
+.hm-why__row {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
 }
-.ai-dots--tuned {
-  stroke: var(--hydro);
+.hm-why__row:last-child {
+  border-bottom: 1px solid var(--line);
 }
-.ai-answer {
-  stroke: var(--hydro);
-  stroke-linecap: round;
+.hm-why__n {
+  grid-row: span 2;
+  padding-top: 0.35em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
 }
-.ai .dp-flow {
-  animation-play-state: paused;
+.hm-why__topic {
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
 }
-.ai[data-play] .dp-flow {
-  animation-play-state: running;
+.hm-why__value {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
 }
-/* Training: the blank model learns, dot by dot. */
-:root[data-motion="full"] .ai--train[data-play] .ai-dots {
-  animation: ai-learn 5.6s ease-in-out infinite;
-  animation-delay: calc(var(--k) * 0.14s);
+.hm-why__answer {
+  font-size: var(--fs-title-2);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
 }
-/* Fine-tuning: a few dots of a ready model change. */
-:root[data-motion="full"] .ai--tune[data-play] .ai-dots--tuned {
-  animation: ai-tune 3.6s ease-in-out infinite;
-  animation-delay: calc(var(--k) * 0.12s);
-}
-/* Inference: the question is read column by column; the answer is written. */
-:root[data-motion="full"] .ai--run[data-play] .ai-dots {
-  animation: ai-read 2.4s ease-in-out infinite;
-  animation-delay: calc(var(--c) * 0.12s);
-}
-:root[data-motion="full"] .ai--run[data-play] .ai-answer {
-  stroke-dasharray: 60;
-  animation: ai-write 2.4s var(--ease-out) infinite;
-  animation-delay: calc(0.9s + var(--i) * 0.15s);
-}
-@keyframes ai-learn {
-  0%,
-  8% {
-    stroke: var(--dot-off);
+@media (min-width: 48rem) {
+  .hm-why__row {
+    grid-template-columns: 2.25rem 12rem minmax(0, 1fr);
+    align-items: first baseline;
+    padding: 1.4rem 0;
   }
-  40%,
-  86% {
-    stroke: var(--ink-3);
-  }
-  100% {
-    stroke: var(--dot-off);
-  }
-}
-@keyframes ai-tune {
-  0%,
-  15% {
-    stroke: var(--ink-3);
-  }
-  45%,
-  85% {
-    stroke: var(--hydro);
-  }
-  100% {
-    stroke: var(--ink-3);
-  }
-}
-@keyframes ai-read {
-  0%,
-  40%,
-  100% {
-    stroke: var(--ink-3);
-  }
-  18% {
-    stroke: var(--hydro);
-  }
-}
-@keyframes ai-write {
-  0% {
-    stroke-dashoffset: 60;
-  }
-  45%,
-  100% {
-    stroke-dashoffset: 0;
+  .hm-why__n {
+    grid-row: auto;
+    padding-top: 0;
   }
 }
 
-/* ── Private AI (assistant-section.tsx) ───────────────────────────────────── */
-.pa-window {
+/* ── Infrastructure, in figures (figures-section.tsx) ─────────────────────── */
+.hm-figures {
+  display: grid;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
+}
+.hm-figure {
   display: flex;
+  min-width: 0;
   flex-direction: column;
-  overflow: hidden;
+  gap: 1.25rem;
+  padding: clamp(1.5rem, 3vw, 2rem) 0;
+  border-top: 1px solid var(--line);
 }
-.pa-bar {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 1.1rem 1.5rem;
-  border-bottom: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
+.hm-figure:first-child {
+  border-top: 0;
 }
-.pa-thread-wrap {
-  min-height: 17.5rem;
-  padding: 1.5rem;
+@media (min-width: 40rem) and (max-width: 71.99rem) {
+  .hm-figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .hm-figure:nth-child(2) {
+    border-top: 0;
+  }
+  .hm-figure:nth-child(odd) {
+    padding-right: clamp(1.25rem, 2.4vw, 2rem);
+  }
+  .hm-figure:nth-child(even) {
+    padding-left: clamp(1.25rem, 2.4vw, 2rem);
+    border-left: 1px solid var(--line);
+  }
 }
-/* The first question shows by default (and where :has is not supported). */
-.pa-thread {
-  display: none;
-  flex-direction: column;
-  gap: 1rem;
+@media (min-width: 72rem) {
+  .hm-figures {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .hm-figure {
+    padding-inline: clamp(1.25rem, 2vw, 1.75rem);
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .hm-figure:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .hm-figure:last-child {
+    padding-right: 0;
+  }
 }
-.pa-thread[data-a="q1"] {
-  display: flex;
-}
-.pa:has(#pa-q2:checked, #pa-q3:checked) .pa-thread[data-a="q1"] {
-  display: none;
-}
-.pa:has(#pa-q2:checked) .pa-thread[data-a="q2"],
-.pa:has(#pa-q3:checked) .pa-thread[data-a="q3"] {
-  display: flex;
-}
-.pa-you {
-  align-self: flex-end;
-  max-width: 85%;
-  padding: 0.7rem 1.05rem;
-  border-radius: 1.25rem 1.25rem 0.35rem 1.25rem;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 0.9375rem;
-  line-height: 1.45;
-}
-.pa-ai {
-  display: flex;
-  align-self: flex-start;
-  max-width: 94%;
-  flex-direction: column;
-  gap: 0.55rem;
+.hm-big {
+  font-size: clamp(2.25rem, 1.5rem + 1.6vw, 2.75rem);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
   color: var(--ink);
-  font-size: 0.9375rem;
-  line-height: 1.55;
 }
-.pa-ai [lang="ne"] {
-  font-size: 1rem;
-  line-height: 1.65;
-}
-.pa-source {
-  margin-top: 0.35rem;
-  font-size: 0.8125rem;
-  color: var(--ink-3);
-}
-.pa-suggest {
-  padding: 1.1rem 1.5rem 1.4rem;
-  border-top: 1px solid color-mix(in oklch, var(--ink) 10%, transparent);
-}
-.pa-chip {
-  position: relative;
+/* A small control: mono and squared. */
+.hm-tool {
   display: inline-flex;
   align-items: center;
+  gap: 0.7rem;
   min-height: 2.75rem;
-  padding: 0 1.05rem;
-  border-radius: 999px;
-  border: 1px solid color-mix(in oklch, var(--ink) 14%, transparent);
-  background: color-mix(in oklch, var(--ink) 4%, transparent);
-  color: var(--ink-2);
-  font-size: 0.875rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
   font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink);
   cursor: pointer;
   transition:
     background-color var(--dur-short) var(--ease-out),
-    border-color var(--dur-short) var(--ease-out),
-    color var(--dur-short) var(--ease-out);
+    border-color var(--dur-short) var(--ease-out);
 }
-.pa-chip:hover {
-  background: color-mix(in oklch, var(--ink) 9%, transparent);
-  color: var(--ink);
-}
-.pa-chip:has(input:checked) {
+.hm-tool:hover {
+  background: color-mix(in oklch, var(--ink) 7%, transparent);
   border-color: var(--ink);
-  background: var(--ink);
-  color: var(--bg);
 }
-.pa-chip:has(input:focus-visible) {
+.hm-tool:focus-visible {
   outline: 2px solid var(--hydro);
   outline-offset: 2px;
 }
-@media (min-width: 40rem) {
-  .pa-bar {
-    padding: 1.2rem 1.75rem;
-  }
-  .pa-thread-wrap {
-    min-height: 16rem;
-    padding: 1.75rem;
-  }
-  .pa-suggest {
-    padding: 1.2rem 1.75rem 1.5rem;
+.hm-tool--icon {
+  width: 2.75rem;
+  padding: 0;
+  justify-content: center;
+}
+.hm-tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.hm-share {
+  display: grid;
+  grid-template-columns: repeat(25, minmax(0, 1fr));
+  gap: 4px;
+}
+.hm-share > span {
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--dot-off);
+}
+.hm-share > span[data-on] {
+  background: var(--hydro);
+}
+
+/* ── Trust and data: the boundary (boundary-map.tsx) ─────────────────────── */
+.hm-map {
+  position: relative;
+  aspect-ratio: 640 / 545;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--bg-sunken);
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+.hm-map__land path {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 0.7;
+  opacity: 0.55;
+  vector-effect: non-scaling-stroke;
+}
+.hm-map__land path[data-index] {
+  stroke-width: 1.2;
+  opacity: 0.8;
+}
+.hm-map__land path[data-accent] {
+  stroke: var(--hydro);
+  stroke-width: 1.3;
+  opacity: 0.9;
+}
+.hm-map__land--out path {
+  opacity: 0.16;
+}
+.hm-map__ring {
+  fill: none;
+  stroke: var(--hydro);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 7;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  transition:
+    stroke-width var(--dur-short) var(--ease-out),
+    stroke var(--dur-short) var(--ease-out);
+}
+:root[data-motion="full"] .hm-map__ring {
+  animation: hm-ring 40s linear infinite;
+}
+@keyframes hm-ring {
+  to {
+    stroke-dashoffset: -400;
   }
 }
-/* A picked question arrives, then its answer, line by line. */
-:root[data-motion="full"] .pa-thread .pa-you {
-  animation: pa-in 420ms var(--ease-out) both;
+.hm-map[data-part="ring"] .hm-map__ring,
+.hm-map[data-held] .hm-map__ring {
+  stroke-width: 3;
 }
-:root[data-motion="full"] .pa-thread .pa-ai > p {
-  animation: pa-in 520ms var(--ease-out) both;
-  animation-delay: calc(320ms + var(--i, 0) * 140ms);
+.hm-map__account path {
+  fill: none;
+  stroke: var(--warn);
+  stroke-width: 1.2;
+  stroke-dasharray: 2 5;
+  opacity: 0.7;
+  vector-effect: non-scaling-stroke;
 }
-@keyframes pa-in {
-  from {
-    opacity: 0;
-    translate: 0 0.5rem;
+.hm-map__account circle {
+  fill: var(--bg-sunken);
+  stroke: var(--warn);
+  stroke-width: 1.5;
+}
+.hm-map[data-part="account"] .hm-map__account path {
+  opacity: 1;
+  stroke-width: 2.2;
+}
+.hm-map__place rect {
+  fill: var(--ink);
+}
+.hm-map__place text {
+  fill: var(--ink-2);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+}
+.hm-map__probe path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 0.6;
+  opacity: 0.35;
+  vector-effect: non-scaling-stroke;
+}
+.hm-map__probe circle {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+}
+.hm-map__zone {
+  position: absolute;
+  top: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.hm-map__zone--in {
+  left: 1rem;
+  color: var(--hydro-ink);
+}
+.hm-map__zone--out {
+  right: 1rem;
+  color: var(--warn);
+}
+.hm-map__label {
+  position: absolute;
+  translate: -50% 0;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  color: var(--ink-2);
+  pointer-events: none;
+}
+.hm-map__label--out {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+  /* The marker sits on the point; the name runs back toward the map. */
+  translate: calc(-100% + 0.3rem) -0.3rem;
+  color: var(--warn);
+}
+@media (max-width: 40rem) {
+  .hm-map__place text {
+    display: none;
+  }
+  .hm-token {
+    min-height: 2.25rem;
+    padding: 0 0.5rem 0 0.3rem;
+    font-size: 0.6875rem;
+  }
+}
+.hm-map__label--out > i {
+  width: 0.6rem;
+  height: 0.6rem;
+  rotate: 45deg;
+  background: var(--warn);
+}
+.hm-token {
+  position: absolute;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  translate: -0.6rem -50%;
+  min-height: 2.75rem;
+  padding: 0 0.75rem 0 0.4rem;
+  border: 1px solid transparent;
+  border-radius: var(--r-sm);
+  background: color-mix(in oklch, var(--bg) 78%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out);
+}
+.hm-token:hover,
+.hm-token:focus-visible,
+.hm-map[data-part="tokens"] .hm-token {
+  border-color: var(--glow-2);
+  background: var(--bg);
+}
+.hm-token:focus-visible {
+  outline: 2px solid var(--hydro);
+  outline-offset: 2px;
+}
+.hm-token[data-drag] {
+  cursor: grabbing;
+  border-color: var(--glow-2);
+  background: var(--bg);
+  z-index: 2;
+}
+.hm-token__dot {
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 50%;
+  background: var(--glow-2);
+  box-shadow: 0 0 0 4px color-mix(in oklch, var(--glow-2) 22%, transparent);
+}
+:root[data-motion="full"] .hm-token:not([data-drag]) .hm-token__dot {
+  animation: hm-pulse 3.2s var(--ease-in-out) infinite;
+  animation-delay: calc(var(--k) * 420ms);
+}
+@keyframes hm-pulse {
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in oklch, var(--glow-2) 8%, transparent);
+  }
+}
+.hm-map__held {
+  position: absolute;
+  left: 50%;
+  bottom: 3rem;
+  translate: -50% 0;
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--r-sm);
+  background: var(--hydro);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--on-hydro);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.hm-map[data-held] .hm-map__held {
+  opacity: 1;
+}
+.hm-map__read {
+  position: absolute;
+  left: 1rem;
+  bottom: 0.9rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  pointer-events: none;
+}
+.hm-commit {
+  padding: 1.15rem 0;
+  border-top: 1px solid var(--line);
+  cursor: default;
+  transition: opacity var(--dur-short) var(--ease-out);
+}
+.hm-commit:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.hm-commit:focus-visible {
+  outline: 2px solid var(--hydro);
+  outline-offset: 4px;
+}
+.hm-commit__n {
+  flex: none;
+  width: 1.75rem;
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+.hm-commit[data-part="ring"] {
+  --tone: var(--hydro);
+}
+.hm-commit[data-part="tokens"] {
+  --tone: var(--glow-2);
+}
+.hm-commit[data-part="account"] {
+  --tone: var(--warn);
+}
+.hm-commit[data-on] .hm-commit__n {
+  color: var(--tone);
+}
+
+/* ── Use cases: the track of cards (case-track.tsx) ──────────────────────── */
+.hm-track {
+  display: flex;
+  gap: 1rem;
+  overflow-x: auto;
+  padding-inline: max(var(--page-x), calc((100% - var(--content-max)) / 2));
+  scroll-padding-inline: max(var(--page-x), calc((100% - var(--content-max)) / 2));
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+  cursor: grab;
+}
+.hm-track::-webkit-scrollbar {
+  display: none;
+}
+.hm-track[data-drag] {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
+.hm-note {
+  position: relative;
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  width: min(82vw, 22.5rem);
+  min-height: 19rem;
+  padding: clamp(1.25rem, 2.4vw, 1.75rem);
+  scroll-snap-align: start;
+  border: 1px solid var(--line);
+  transition: border-color var(--dur-short) var(--ease-out);
+}
+.hm-note:hover,
+.hm-note:focus-within {
+  border-color: var(--line-strong);
+}
+.hm-note__n {
+  color: var(--ink-3);
+}
+.hm-note:hover .hm-note__n,
+.hm-note:focus-within .hm-note__n {
+  color: var(--hydro);
+}
+.hm-note__link {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 100% / 0 1px;
+  transition: background-size var(--dur-base) var(--ease-out);
+}
+/* The whole card opens its story; the product chips stay their own links. */
+.hm-note__link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.hm-note__runs a {
+  position: relative;
+  z-index: 1;
+}
+.hm-note__link:hover,
+.hm-note__link:focus-visible {
+  background-size: 100% 1px;
+}
+.hm-note__runs {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: auto;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.hm-progress {
+  position: relative;
+  flex: 1;
+  height: 2px;
+  background: var(--line);
+}
+.hm-progress > span {
+  position: absolute;
+  inset: 0;
+  background: var(--hydro);
+  transform-origin: left center;
+  transition: scale 120ms linear;
+}
+
+/* ── Start small: three stepped columns (grow-section.tsx) ───────────────── */
+.hm-steps {
+  display: grid;
+}
+.hm-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.5rem 0 2rem;
+  border-top: 1px solid var(--line-strong);
+  transition: border-color var(--dur-short) var(--ease-out);
+}
+.hm-step:hover,
+.hm-step:focus-within {
+  border-top-color: var(--hydro);
+}
+.hm-step__n {
+  align-self: flex-start;
+  color: var(--ink-3);
+}
+.hm-step:hover .hm-step__n,
+.hm-step:focus-within .hm-step__n {
+  color: var(--hydro);
+}
+.hm-step__name {
+  margin-top: 0.75rem;
+  font-size: var(--fs-title-1);
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+.hm-step__row {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.8rem 0;
+  border-top: 1px solid var(--line);
+}
+.hm-step__row > dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.hm-step__row > dd {
+  font-size: var(--fs-small);
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+/* Wide enough for three across: each stage starts a step above the last. */
+@media (min-width: 56rem) {
+  .hm-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-bottom: 1px solid var(--line);
+  }
+  .hm-step {
+    margin-top: calc((2 - var(--i)) * 2.75rem);
+    padding: 1.5rem clamp(1.25rem, 2.4vw, 2rem) 2rem;
+    border-left: 1px solid var(--line-strong);
+  }
+  .hm-step:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+  .hm-step:last-child {
+    padding-right: 0;
   }
 }
 
-/* The still light behind CSS glass, where the scene does not run
-   (components/gl/section-light.tsx). */
-.section-light__still {
-  background: radial-gradient(42rem 30rem at 30% 45%, color-mix(in oklch, var(--hydro) 13%, transparent), transparent 70%);
+/* ── How to start: the rim as a field of dots (sections.tsx, ridge-field.tsx) */
+.hm-close {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-block: 1px solid var(--line);
 }
-:root[data-theme="light"] .section-light__still {
-  background: radial-gradient(42rem 30rem at 30% 45%, color-mix(in oklch, var(--hydro) 7%, transparent), transparent 70%);
+.hm-close__field {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+  /* Strongest behind the headline, gone before the steps under it. */
+  mask-image: linear-gradient(to bottom, transparent, black 16%, black 48%, transparent 80%);
 }
-/* Under a running scene, the scene's light takes over. */
-.section-light__still {
-  transition: opacity 600ms ease-out;
+.hm-close__title {
+  max-width: 16ch;
+  font-size: var(--fs-display-2);
+  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  text-wrap: balance;
 }
-.section-light[data-gl="on"] .section-light__still {
-  opacity: 0;
+.hm-next {
+  display: grid;
+  border-top: 1px solid var(--line-strong);
+}
+.hm-next__step {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  gap: 0.35rem 0.75rem;
+  padding: 1.25rem 0;
+  border-top: 1px solid var(--line);
+}
+.hm-next__step:first-child {
+  border-top: 0;
+}
+.hm-next__step > :not(.hm-next__n) {
+  grid-column: 2;
+}
+.hm-next__n {
+  grid-row: 1 / span 3;
+  padding-top: 0.45em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--hydro-ink);
+}
+@media (min-width: 48rem) {
+  .hm-next {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .hm-next__step {
+    padding: 1.5rem clamp(1rem, 2vw, 1.75rem) 0;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+  .hm-next__step:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+}
+
+/* ── Questions: numbered rows (question-list.tsx) ────────────────────────── */
+.hm-qa {
+  border-top: 1px solid var(--line-strong);
+}
+.hm-q {
+  border-bottom: 1px solid var(--line);
+}
+.hm-q__head {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 1rem;
+  align-items: baseline;
+  gap: 0 1rem;
+  padding: 1.4rem 0;
+  list-style: none;
+  cursor: pointer;
+}
+.hm-q__head::-webkit-details-marker {
+  display: none;
+}
+.hm-q__head:focus-visible {
+  outline: 2px solid var(--hydro);
+  outline-offset: 4px;
+}
+.hm-q__n {
+  font-family: var(--font-mono);
+  font-size: var(--fs-kicker);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+.hm-q__text {
+  font-size: clamp(1.2rem, 1rem + 0.9vw, 1.7rem);
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+/* A plain plus that closes to a minus. */
+.hm-q__sign {
+  position: relative;
+  align-self: center;
+  width: 1rem;
+  height: 1rem;
+}
+.hm-q__sign::before,
+.hm-q__sign::after {
+  content: "";
+  position: absolute;
+  inset: calc(50% - 0.75px) 0 auto;
+  height: 1.5px;
+  background: var(--ink-2);
+  transition:
+    rotate var(--dur-spring-snappy) var(--ease-spring),
+    background-color var(--dur-short) var(--ease-out);
+}
+.hm-q__sign::after {
+  rotate: 90deg;
+}
+.hm-q[open] .hm-q__sign::after {
+  rotate: 0deg;
+}
+.hm-q__head:hover .hm-q__n,
+.hm-q[open] .hm-q__n {
+  color: var(--hydro);
+}
+.hm-q__head:hover .hm-q__sign::before,
+.hm-q__head:hover .hm-q__sign::after {
+  background: var(--ink);
+}
+.hm-q__a {
+  max-width: 50rem;
+  padding: 0 2rem 1.6rem 3.25rem;
+  font-size: var(--fs-body);
+  line-height: 1.6;
+  color: var(--ink-2);
+}
+@media (min-width: 48rem) {
+  .hm-q__head {
+    grid-template-columns: 4rem minmax(0, 1fr) 1rem;
+    padding: 1.75rem 0;
+  }
+  .hm-q__a {
+    padding: 0 2rem 2rem 5rem;
+  }
+}
+
+/* ── The rail (altitude-rail.tsx) ────────────────────────────────────────── */
+.hm-rail {
+  display: none;
+}
+@media (min-width: 80rem) {
+  .hm-rail {
+    position: fixed;
+    left: 0.75rem;
+    top: 50%;
+    z-index: 20;
+    display: block;
+    translate: 0 -50%;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--dur-base) var(--ease-out),
+      visibility 0s var(--dur-base);
+  }
+  .hm-rail[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .hm-rail__item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    height: 1.75rem;
+  }
+  .hm-rail__tick {
+    width: 0.75rem;
+    height: 1.5px;
+    background: var(--ink-4);
+    transition:
+      width var(--dur-spring-snappy) var(--ease-spring),
+      background-color var(--dur-short) var(--ease-out);
+  }
+  .hm-rail__label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--ink);
+    opacity: 0;
+    translate: -0.25rem 0;
+    padding: 0.15rem 0.4rem;
+    background: var(--bg);
+    transition:
+      opacity var(--dur-short) var(--ease-out),
+      translate var(--dur-short) var(--ease-out);
+  }
+  .hm-rail__item[aria-current] .hm-rail__tick {
+    width: 1.5rem;
+    background: var(--hydro);
+  }
+  .hm-rail:hover .hm-rail__label,
+  .hm-rail__item:focus-visible .hm-rail__label {
+    opacity: 1;
+    translate: 0 0;
+  }
+  .hm-rail__item:focus-visible {
+    outline: 2px solid var(--hydro);
+    outline-offset: 2px;
+  }
 }

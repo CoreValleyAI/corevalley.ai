@@ -3,7 +3,8 @@
 /**
  * Pictures of the outcome (S16): one calm drawing per use case — a river
  * forecast running ahead of today, a payment flagged for review, one GPU
- * shared by a class, a line of Nepali speech written down. Owner review,
+ * shared by a class, a line of Nepali speech written down. A picture can
+ * serve several stories: `variant` changes its words (variantFor). Owner review,
  * 14 Oct 2026: simple and effective, nothing technical — no pipelines,
  * readouts, counters or figures that look like real data.
  *
@@ -102,22 +103,27 @@ function Reach() {
 
 /* ── Banks and wallets: payments checked, one sent for review ──────────── */
 const FLAGGED = 2;
-function Payments() {
+function Payments({ variant }: { variant?: string }) {
+  const evals = variant === "evals";
   return (
     <Frame
-      label="Payments, checked as they happen"
+      label={evals ? "Model answers, checked before release" : "Payments, checked as they happen"}
       legend={[
-        ["hydro", "Looks fine"],
-        ["warn", "Sent for review"],
+        ["hydro", evals ? "Passed" : "Looks fine"],
+        ["warn", evals ? "Sent to a person" : "Sent for review"],
       ]}
     >
       <div className="vg-pay">
         {[0.8, 0.6, 0.9, 0.7, 0.55].map((w, i) => (
           <div key={i} className={cn("vg-pay__card", i === FLAGGED && "is-flag")} style={cssVars({ "--i": i })}>
             <span className="vg-pay__tint" />
-            <span className="vg-pay__sym" lang="ne">
-              रु
-            </span>
+            {evals ? (
+              <span className="vg-pay__sym">A</span>
+            ) : (
+              <span className="vg-pay__sym" lang="ne">
+                रु
+              </span>
+            )}
             <span className="vg-pay__line" style={cssVars({ "--w": w })} />
             <span className="vg-pay__line is-short" />
             <span className="vg-pay__mark">
@@ -191,7 +197,25 @@ function Voice({ variant }: { variant?: string }) {
 }
 
 /* ── Private language models: an answer that shows its source ──────────── */
-const CHATS: Record<string, { q: string; a: string; src: string }> = {
+const CHATS: Record<string, { q: string; a: string; src: string; label?: string }> = {
+  agents: {
+    label: "A task, done in steps",
+    q: "Which of last month's invoices are still unpaid?",
+    a: "Seven of them. A reminder is drafted for each, waiting for your approval.",
+    src: "ledger.xlsx",
+  },
+  code: {
+    label: "Ask your own codebase",
+    q: "Where do we check a transfer amount?",
+    a: "In two places. Here are both, and the test that covers them.",
+    src: "payments/validate.ts",
+  },
+  video: {
+    label: "Ask your own footage",
+    q: "When was loading bay 2 blocked yesterday?",
+    a: "Three times. Here are the clips, the longest at 14:10.",
+    src: "bay-2-camera.mp4",
+  },
   tourism: {
     q: "Which teahouses near Ghorepani stay open in winter?",
     a: "Most of them do. Here are the ones your guide lists, and how to book.",
@@ -209,9 +233,9 @@ const CHATS: Record<string, { q: string; a: string; src: string }> = {
   },
 };
 function Assistant({ variant }: { variant?: string }) {
-  const { q, a, src } = CHATS[variant ?? "default"] ?? CHATS.default!;
+  const { q, a, src, label } = CHATS[variant ?? "default"] ?? CHATS.default!;
   return (
-    <Frame label="Ask your own documents">
+    <Frame label={label ?? "Ask your own documents"}>
       <div className="vg-chat">
         <p className="vg-q">{q}</p>
         <p className="vg-a">
@@ -234,39 +258,18 @@ const LOSS_D = Array.from({ length: 41 }, (_, i) => {
   const y = 52 - 40 * Math.exp(-x * 3.2) + Math.sin(i * 1.9) * 1.2 * (1 - x);
   return `${i ? "L" : "M"}${Math.round(x * 1000) / 10},${Math.round(y * 10) / 10}`;
 }).join(" ");
-function Training() {
+function Training({ variant }: { variant?: string }) {
+  const distil = variant === "distil";
   return (
-    <Frame label="Your model, learning" legend={[["hydro", "Mistakes, falling as it trains"]]}>
+    <Frame
+      label={distil ? "A small model, catching up" : "Your model, learning"}
+      legend={[["hydro", distil ? "Its gap to the large model, closing" : "Mistakes, falling as it trains"]]}
+    >
       <svg viewBox="0 0 100 60" preserveAspectRatio="none" className="vg-svg vg-stretch">
         <path d="M0,58 L100,58" className="vg-axis" />
         <path d={`${LOSS_D} L100,58 L0,58 Z`} className="vg-area" />
         <path d={LOSS_D} className="vg-curve" />
       </svg>
-    </Frame>
-  );
-}
-
-/* ── Language: the languages of Nepal ──────────────────────────────────── */
-const LANGS: [string, string][] = [
-  ["नेपाली", "Nepali"],
-  ["मैथिली", "Maithili"],
-  ["भोजपुरी", "Bhojpuri"],
-  ["थारू", "Tharu"],
-  ["तामाङ", "Tamang"],
-  ["नेपाल भाषा", "Nepal Bhasa"],
-];
-function Languages() {
-  return (
-    <Frame label="The languages of Nepal">
-      <ul className="vg-langs">
-        {LANGS.map(([ne, en], i) => (
-          <li key={en} style={cssVars({ "--i": i })}>
-            <span lang="ne">{ne}</span>
-            <span className="vg-langs__en">{en}</span>
-          </li>
-        ))}
-        <li className="is-more">and many more</li>
-      </ul>
     </Frame>
   );
 }
@@ -331,13 +334,14 @@ const BAND_D =
     .map(([y, i]) => `L${fx(i, AHEAD.length, 58)},${r2(y + 3 + i * 0.6)}`)
     .join(" ") +
   " Z";
-function Forecast() {
+function Forecast({ variant }: { variant?: string }) {
+  const weather = variant === "weather";
   return (
     <Frame
-      label="River flow, and the days ahead"
+      label={weather ? "Rainfall, and the days ahead" : "River flow, and the days ahead"}
       legend={[
-        ["ink", "What the river did"],
-        ["hydro", "The forecast"],
+        ["ink", weather ? "What was measured" : "What the river did"],
+        ["hydro", weather ? "The range of forecasts" : "The forecast"],
       ]}
     >
       <div className="vg-forecast">
@@ -443,7 +447,7 @@ export function Vignette({ art, variant, className }: { art: Art; variant?: stri
       case "reach":
         return <Reach />;
       case "payments":
-        return <Payments />;
+        return <Payments variant={variant} />;
       case "classroom":
         return <Classroom />;
       case "voice":
@@ -451,13 +455,11 @@ export function Vignette({ art, variant, className }: { art: Art; variant?: stri
       case "assistant":
         return <Assistant variant={variant} />;
       case "training":
-        return <Training />;
-      case "languages":
-        return <Languages />;
+        return <Training variant={variant} />;
       case "records":
         return <Records variant={variant} />;
       case "forecast":
-        return <Forecast />;
+        return <Forecast variant={variant} />;
       case "lakes":
         return <Lakes />;
       case "xray":
@@ -467,18 +469,4 @@ export function Vignette({ art, variant, className }: { art: Art; variant?: stri
     }
   })();
   return <div className={cn("vg-box-wrap", className)}>{body}</div>;
-}
-
-/** Which variant of a shared picture a story uses. */
-export function variantFor(slug: string): string | undefined {
-  return (
-    {
-      heritage: "heritage",
-      "migrant-workers": "contract",
-      media: "media",
-      telecom: "telecom",
-      tourism: "tourism",
-      "legal-research": "legal",
-    } as Record<string, string>
-  )[slug];
 }

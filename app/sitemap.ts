@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { ALL_PRODUCTS } from "@/copy/en/products";
+import { ALL_CASES } from "@/copy/en/use-cases";
 import { GENERAL_APPLICATION, openJobs } from "@/lib/content/jobs";
 import { authorsInUse, blogIndex, categoriesInUse, livePosts } from "@/lib/content/posts";
 import { absoluteUrl } from "@/lib/site";
@@ -40,6 +41,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry("/pricing", 0.9, "weekly"),
     entry("/solutions", 0.8),
     entry("/use-cases", 0.7),
+    ...ALL_CASES.map((u) => entry(`/use-cases/${u.slug}`, 0.6)),
     entry("/trust", 0.6),
     entry("/company", 0.6),
     entry("/contact", 0.6),

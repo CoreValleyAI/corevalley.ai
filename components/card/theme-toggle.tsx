@@ -1,26 +1,59 @@
 "use client";
 
 /**
- * Theme toggle — sun and moon in one icon. Pressing it switches theme with
- * a circular reveal that starts at the button (lib/theme.ts → setTheme). The
- * icon itself morphs: the moon's bite slides off as the sun's rays extend.
+ * The card's own light and dark switch — sun and moon in one icon. The site
+ * is dark only (lib/theme.ts), but a card is opened on someone else's phone:
+ * it follows that phone's setting (app/card/abhigyan/page.tsx) and this
+ * button changes it, with a circular reveal that starts at the button. The
+ * choice lasts for this view; nothing is stored, and the rest of the site
+ * stays dark. The icon itself morphs: the moon's bite slides off as the
+ * sun's rays extend.
  */
+import { useSyncExternalStore } from "react";
 import { cn } from "@/lib/cn";
-import { setTheme, useTheme } from "@/lib/theme";
-import { UI } from "@/copy/en/site";
+import { readMotion, readTheme, subscribePrefs, type Theme } from "@/lib/theme";
+import { CARD_THEME_COLOR } from "./theme-color";
+
+const LABEL = { toLight: "Switch to light theme", toDark: "Switch to dark theme" } as const;
+
+function setCardTheme(theme: Theme, origin: { x: number; y: number }) {
+  const root = document.documentElement;
+  const apply = () => {
+    root.dataset.theme = theme;
+    for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      meta.content = CARD_THEME_COLOR[theme];
+      meta.removeAttribute("media");
+    }
+  };
+  if (readMotion() !== "full" || typeof document.startViewTransition !== "function") {
+    apply();
+    return;
+  }
+  const r = Math.hypot(
+    Math.max(origin.x, window.innerWidth - origin.x),
+    Math.max(origin.y, window.innerHeight - origin.y),
+  );
+  root.style.setProperty("--vt-x", `${origin.x}px`);
+  root.style.setProperty("--vt-y", `${origin.y}px`);
+  root.style.setProperty("--vt-r", `${Math.ceil(r)}px`);
+  root.dataset.vt = "theme";
+  document.startViewTransition(apply).finished.finally(() => {
+    delete root.dataset.vt;
+  });
+}
 
 export function ThemeToggle({ className }: { className?: string }) {
-  const theme = useTheme();
+  const theme = useSyncExternalStore(subscribePrefs, readTheme, () => "dark" as Theme);
   const dark = theme === "dark";
   return (
     <button
       type="button"
       onClick={(e) => {
         const r = e.currentTarget.getBoundingClientRect();
-        setTheme(dark ? "light" : "dark", { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+        setCardTheme(dark ? "light" : "dark", { x: r.left + r.width / 2, y: r.top + r.height / 2 });
       }}
-      aria-label={dark ? UI.theme.toLight : UI.theme.toDark}
-      title={dark ? UI.theme.toLight : UI.theme.toDark}
+      aria-label={dark ? LABEL.toLight : LABEL.toDark}
+      title={dark ? LABEL.toLight : LABEL.toDark}
       className={cn(
         "group/theme relative grid size-10 place-items-center rounded-full text-ink-2 transition-[background-color,color,transform] duration-[var(--dur-spring-snappy)] ease-spring hover:bg-bg-sunken hover:text-ink active:scale-[0.94]",
         className,

@@ -358,14 +358,16 @@
 :root[data-theme="dark"] .lg-nav.is-solid {
   background: rgb(14 16 20 / 0.74);
 }
-/* The dropdown panels carry dense text: more glass, less page behind it. */
+/* The dropdown panels carry dense text, so they are solid, and they
+   do not blur what is behind them: a blur that size, over the moving hero,
+   made opening a menu stutter. */
 .lg-nav.is-panel {
-  background: rgb(255 255 255 / 0.9);
-  -webkit-backdrop-filter: blur(28px) saturate(180%);
-  backdrop-filter: blur(28px) saturate(180%);
+  background: rgb(255 255 255);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 :root[data-theme="dark"] .lg-nav.is-panel {
-  background: rgb(14 16 20 / 0.92);
+  background: rgb(14 16 20);
 }
 .lg-nav::before {
   content: "";

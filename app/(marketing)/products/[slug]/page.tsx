@@ -108,12 +108,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <section aria-labelledby="for-title" className="section-y">
           <div className="container-page grid gap-12 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-20">
             <div className="flex flex-col gap-10">
-              <SectionHead
-                id="for-title"
-                kicker="Who it's for"
-                title={product.bestFor + "."}
-                size="title-1"
-              />
+              <SectionHead id="for-title" kicker="Who it's for" title={product.bestFor + "."} size="title-1" />
               <ul className="grid gap-x-10 gap-y-8 md:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
                 {product.audience.map((a, i) => (
                   <li
@@ -134,7 +129,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <ul className="flex flex-col gap-4">
                   {product.examples.map((e) => (
                     <li key={e} className="type-body flex items-baseline gap-3 text-ink">
-                      <span aria-hidden="true" className="size-1.5 shrink-0 translate-y-[-0.15rem] rounded-full bg-hydro" />
+                      <span
+                        aria-hidden="true"
+                        className="size-1.5 shrink-0 translate-y-[-0.15rem] rounded-full bg-hydro"
+                      />
                       {e}
                     </li>
                   ))}
@@ -240,18 +238,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       {/* Product questions only (03 §3). */}
       <section aria-labelledby="faq-title" className="section-y">
         <div className="container-page grid gap-10 lg:grid-cols-[1fr_2fr]">
-          <SectionHead
-            id="faq-title"
-            kicker="Questions"
-            title={`About ${product.name.toLowerCase()}.`}
-            size="title-2"
-          />
+          <SectionHead id="faq-title" kicker="Questions" title={`About ${product.name}.`} size="title-2" />
           <Faq items={product.faq} />
         </div>
       </section>
 
       <Cta
-        title={`Start with ${product.name.toLowerCase()}.`}
+        title={`Start with ${product.name}.`}
         lead="Tell us what you want to run. It takes about a minute."
         action={{ href: contact, label: "Request access" }}
       />

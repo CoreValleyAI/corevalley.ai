@@ -21,13 +21,11 @@ import { AppLink } from "@/components/system/app-link";
 import { usePathname } from "next/navigation";
 import * as React from "react";
 import { Brandmark, Wordmark } from "@/components/brand/logo";
-import { GpuArt } from "@/components/hardware/visuals";
 import { Arrow, ButtonLink } from "@/components/system/button";
 import { IndustryGlyph } from "@/components/solutions/industry-glyph";
 import { DotGlyph } from "@/components/system/dot-glyph";
 import { NAV, UI, type NavLink } from "@/copy/en/site";
 import { cn } from "@/lib/cn";
-import { ThemeToggle } from "./theme-toggle";
 import { MotionSwitch } from "./pref-switch";
 
 type PanelId = "products" | "solutions" | "company";
@@ -119,7 +117,7 @@ export function SiteHeader() {
             data-refract
             data-refract-bezel="16"
             className={cn(
-              "lg-nav relative mx-auto flex h-[var(--header-h)] max-w-[calc(var(--content-max)+1.75rem)] items-center gap-4 rounded-[1.25rem] pr-2 pl-3 sm:pl-4 xl:gap-6",
+              "lg-nav relative mx-auto flex h-[var(--header-h)] max-w-[calc(var(--content-max)+1.75rem)] items-center gap-4 rounded-[1.25rem] pr-2 pl-3 sm:pl-4 lg:gap-2 xl:gap-6",
               solid && "is-solid",
             )}
           >
@@ -149,7 +147,6 @@ export function SiteHeader() {
                 <Arrow external />
                 <span className="sr-only"> ({UI.external})</span>
               </a>
-              <ThemeToggle />
               <ButtonLink href={NAV.cta.href} size="sm" className="ml-1 hidden sm:inline-flex" magnetic>
                 {NAV.cta.label}
               </ButtonLink>
@@ -172,12 +169,14 @@ export function SiteHeader() {
         </Panel>
       </header>
 
-      {/* Dim the page under an open panel. */}
+      {/* Dim the page under an open panel. A flat tint, and not there at all
+          when closed: a blur over the whole screen had to be worked out again
+          for every frame the hero drew behind it. */}
       <div
         aria-hidden="true"
         className={cn(
-          "fixed inset-0 z-40 bg-[oklch(0.1_0.01_250/0.18)] backdrop-blur-[2px] transition-opacity duration-[var(--dur-base)] ease-out",
-          panel ? "opacity-100" : "pointer-events-none opacity-0",
+          "fixed inset-0 z-40 bg-[oklch(0.08_0.01_250/0.5)] transition-[opacity,visibility] duration-[var(--dur-base)] ease-out",
+          panel ? "visible opacity-100" : "pointer-events-none invisible opacity-0",
         )}
       />
     </>
@@ -221,7 +220,7 @@ function DesktopNav({
   };
 
   const item =
-    "type-small relative z-10 inline-flex h-9 shrink-0 items-center gap-1 rounded-pill px-3 whitespace-nowrap text-ink-2 2xl:px-3.5 transition-colors duration-[var(--dur-short)] hover:text-ink aria-[current=page]:text-ink aria-expanded:text-ink";
+    "type-small relative z-10 inline-flex h-9 shrink-0 items-center gap-1 rounded-pill px-2 whitespace-nowrap text-ink-2 xl:px-3 2xl:px-3.5 transition-colors duration-[var(--dur-short)] hover:text-ink aria-[current=page]:text-ink aria-expanded:text-ink";
 
   const trigger = (id: PanelId, label: string, paths: string[]) => (
     <button
@@ -264,7 +263,7 @@ function DesktopNav({
   );
 
   return (
-    <nav aria-label="Main" className="ml-4 hidden xl:block">
+    <nav aria-label="Main" className="hidden lg:block xl:ml-4">
       <div
         ref={navRef}
         className="relative flex items-center"
@@ -324,9 +323,11 @@ function Panel({
         if ((e.target as Element).closest("a")) onPick();
       }}
       className={cn(
-        "absolute inset-x-0 top-full hidden px-[max(0.5rem,calc(var(--page-x)-0.875rem))] pt-2 xl:block",
-        "origin-top transition-[clip-path,opacity] duration-[var(--dur-spring-smooth)] ease-spring",
-        open ? "[clip-path:inset(0_0_0_0)] opacity-100" : "pointer-events-none [clip-path:inset(0_0_100%_0)] opacity-0",
+        "absolute inset-x-0 top-full hidden px-[max(0.5rem,calc(var(--page-x)-0.875rem))] pt-2 lg:block",
+        // Opacity and a small slide only (both cheap to animate), and a closed
+        // panel is not painted at all.
+        "transition-[opacity,visibility] duration-[var(--dur-base)] ease-out",
+        open ? "visible opacity-100" : "pointer-events-none invisible opacity-0",
       )}
     >
       <div
@@ -379,55 +380,41 @@ function PanelLink({
   );
 }
 
-/** Products: Run, Build and Scale as rows — the group named on the left,
-    its offerings across — with NVIDIA's card in the Scale row and a way
-    to the whole catalogue at the foot. */
+/** Products: Run, Build and Scale as three equal columns of three, each
+    under its index and its one line; then one ruled line for the engineers
+    who work beside them (FDE services) and the ways to the whole catalogue. */
 function ProductsPanel({ pathname }: { pathname: string }) {
   const p = NAV.products;
   let n = 0;
   return (
     <div className="flex flex-col">
-      {p.groups.map((g, gi) => (
-        <div
-          key={g.name}
-          className="grid grid-cols-[10rem_1fr] gap-8 border-t 2xl:grid-cols-[12.5rem_1fr] 2xl:gap-10 border-line py-5 first:border-t-0 first:pt-0"
-        >
-          <div className="flex flex-col gap-1.5 pt-2.5">
-            <p className="type-title-3 text-ink">{g.name}</p>
-            <p className="type-small text-ink-3">{g.line}</p>
-          </div>
-          <div className="grid grid-cols-3 gap-x-6 gap-y-0.5">
-            {g.items.map((l) => (
-              <PanelLink key={l.href} link={l} pathname={pathname} i={n++} compact />
-            ))}
-            {gi === p.groups.length - 1 && (
-              <AppLink
-                href={p.featured.href}
-                transitionTypes={["page"]}
-                className="lg lg-card group flex items-center gap-4 rounded-card p-2.5 pr-4"
-              >
-                <span className="grid h-[4.25rem] w-[6.5rem] shrink-0 place-items-center overflow-hidden rounded-chip bg-bg-sunken">
-                  <GpuArt className="w-[7.5rem]" />
-                </span>
-                <span className="flex min-w-0 flex-col gap-1">
-                  <span className="type-small font-medium text-ink">{p.featured.title}</span>
-                  <span className="type-caption text-ink-3">{p.featured.body}</span>
-                </span>
-              </AppLink>
-            )}
-          </div>
-        </div>
-      ))}
-      <div className="flex items-center justify-between gap-8 border-t border-line pt-5">
-        <div className="flex items-center gap-7">
-          <AppLink
-            href={p.all.href}
-            transitionTypes={["page"]}
-            className="type-small group inline-flex items-center gap-2 font-semibold text-ink"
+      <div className="grid grid-cols-3">
+        {p.groups.map((g) => (
+          <section
+            key={g.name}
+            aria-label={g.name}
+            className="flex flex-col gap-5 border-l border-line px-8 pb-7 first:border-l-0 first:pl-0 last:pr-0"
           >
-            {p.all.label}
-            <Arrow className="transition-transform duration-[var(--dur-spring-snappy)] ease-spring group-hover:translate-x-1" />
-          </AppLink>
+            <header className="flex min-h-[5.5rem] flex-col gap-2">
+              <p className="type-kicker flex items-center gap-3 text-ink-3">
+                <span className="text-hydro">{g.n}</span>
+                {g.name}
+              </p>
+              <p className="type-body max-w-[22ch] font-medium text-ink">{g.line}</p>
+            </header>
+            <div className="flex flex-col gap-0.5 border-t border-line pt-4">
+              {g.items.map((l) => (
+                <PanelLink key={l.href} link={l} pathname={pathname} i={n++} compact />
+              ))}
+            </div>
+          </section>
+        ))}
+      </div>
+      <div className="flex items-center justify-between gap-8 border-t border-line pt-4">
+        <div className="min-w-0">
+          <PanelLink link={p.fde} pathname={pathname} i={n++} compact />
+        </div>
+        <div className="flex shrink-0 items-center gap-7">
           {p.footer.map((l) => (
             <AppLink
               key={l.href}
@@ -438,6 +425,14 @@ function ProductsPanel({ pathname }: { pathname: string }) {
               {l.label}
             </AppLink>
           ))}
+          <AppLink
+            href={p.all.href}
+            transitionTypes={["page"]}
+            className="type-small group inline-flex items-center gap-2 font-semibold text-ink"
+          >
+            {p.all.label}
+            <Arrow className="transition-transform duration-[var(--dur-spring-snappy)] ease-spring group-hover:translate-x-1" />
+          </AppLink>
         </div>
       </div>
     </div>
@@ -511,7 +506,7 @@ function MobileMenu({ pathname }: { pathname: string }) {
         aria-label={UI.menu.open}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className="grid size-10 place-items-center rounded-full text-ink transition-[background-color,transform] duration-[var(--dur-spring-snappy)] ease-spring hover:bg-bg-sunken active:scale-[0.94] xl:hidden"
+        className="grid size-10 place-items-center rounded-full text-ink transition-[background-color,transform] duration-[var(--dur-spring-snappy)] ease-spring hover:bg-bg-sunken active:scale-[0.94] lg:hidden"
       >
         <svg
           viewBox="0 0 20 20"
@@ -601,9 +596,13 @@ function MobileMenu({ pathname }: { pathname: string }) {
                     </ul>
                   </div>
                 ))}
-                <AppLink href="/hardware" onClick={hide} className="flex items-center gap-3 rounded-chip py-2">
-                  <DotGlyph name="hardware" className="size-6" />
-                  <span className="type-body text-ink-2">Hardware · NVIDIA H200 NVL</span>
+                <AppLink
+                  href={NAV.products.fde.href}
+                  onClick={hide}
+                  className="flex items-center gap-3 rounded-chip border-t border-line pt-4 pb-2"
+                >
+                  {NAV.products.fde.glyph && <DotGlyph name={NAV.products.fde.glyph} className="size-6" />}
+                  <span className="type-body text-ink-2">{NAV.products.fde.label}</span>
                 </AppLink>
               </div>
             </details>
@@ -661,10 +660,6 @@ function MobileMenu({ pathname }: { pathname: string }) {
             </a>
 
             <div className="mt-6 flex flex-col gap-5 rounded-card bg-bg-sunken p-5">
-              <div className="flex items-center justify-between">
-                <span className="type-small text-ink">{UI.theme.label}</span>
-                <ThemeToggle />
-              </div>
               <MotionSwitch />
             </div>
           </nav>
