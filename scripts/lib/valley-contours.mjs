@@ -14,7 +14,7 @@ const { isoLines } = await import(new URL("../../lib/art/contours.ts", import.me
 export const CROP = { x0: 0.29, x1: 0.62, y0: 0.6, y1: 0.87 };
 export const LEVELS = { from: 1300, to: 2800, step: 100, accent: 1400 };
 
-function decodePng(buf) {
+export function decodePng(buf) {
   let off = 8;
   let width = 0;
   let colorType = 0;

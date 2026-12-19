@@ -4,15 +4,17 @@
  * Each is an attribute on <html> that CSS keys on, so a change is a single
  * attribute write and no component has to know the current value:
  *
- *   data-theme     "light" | "dark"   Glacier or Night Valley (app/styles/tokens.css)
+ *   data-theme     "dark"             Night Valley, the only theme (app/styles/tokens.css)
  *   data-motion    "full" | "reduce"  the OS setting, or the site's own toggle
  *   data-engineer  "on" | "off"       denser pages with raw specs (S15)
  *   data-js                           scripting is running (arms the reveal CSS)
  *
  * PREFERENCE_BOOTSTRAP stamps all four before first paint (inlined in the
  * <head> by app/layout.tsx), so there is never a flash of the wrong theme or
- * of content that is about to animate. A saved choice wins; otherwise the
- * site is dark by default. Choices are stored in localStorage on this device only (the
+ * of content that is about to animate. The site is dark only (owner, Dec
+ * 2026): there is no theme switch, and a theme saved by an earlier visit is
+ * forgotten. The light palette is still in the stylesheets, unused. Motion
+ * and engineer mode are stored in localStorage on this device only (the
  * privacy page says so).
  */
 import * as React from "react";
@@ -21,20 +23,18 @@ export type Theme = "light" | "dark";
 export type MotionPref = "full" | "reduce";
 
 export const STORAGE = {
+  /** No longer written; the bootstrap removes what an earlier visit saved. */
   theme: "cv-theme",
   motion: "cv-motion",
   engineer: "cv-engineer",
 } as const;
 
-/** The browser chrome colour per theme: --bg of each palette. */
-export const THEME_COLOR: Record<Theme, string> = {
-  light: "#F8FAFD",
-  dark: "#000000",
-};
+/** The browser chrome colour: --bg of the palette. */
+export const THEME_COLOR = { dark: "#000000" } as const;
 
 /* Dependency-free ES5, wrapped in try/catch because storage throws in some
    private modes. Keep it short: it blocks the first paint. */
-export const PREFERENCE_BOOTSTRAP = `(function(){var d=document.documentElement,t=null,m=null,e=null;try{t=localStorage.getItem("${STORAGE.theme}");m=localStorage.getItem("${STORAGE.motion}");e=localStorage.getItem("${STORAGE.engineer}")}catch(x){}function q(s){return!!(window.matchMedia&&matchMedia(s).matches)}if(t!=="light"&&t!=="dark")t="dark";if(m!=="full"&&m!=="reduce")m=q("(prefers-reduced-motion: reduce)")?"reduce":"full";d.setAttribute("data-theme",t);d.setAttribute("data-motion",m);d.setAttribute("data-engineer",e==="on"?"on":"off");d.setAttribute("data-js","")})();`;
+export const PREFERENCE_BOOTSTRAP = `(function(){var d=document.documentElement,m=null,e=null;try{localStorage.removeItem("${STORAGE.theme}");m=localStorage.getItem("${STORAGE.motion}");e=localStorage.getItem("${STORAGE.engineer}")}catch(x){}function q(s){return!!(window.matchMedia&&matchMedia(s).matches)}if(m!=="full"&&m!=="reduce")m=q("(prefers-reduced-motion: reduce)")?"reduce":"full";d.setAttribute("data-theme","dark");d.setAttribute("data-motion",m);d.setAttribute("data-engineer",e==="on"?"on":"off");d.setAttribute("data-js","")})();`;
 
 /** Kept for the docs layout, which shares the bootstrap. */
 export const THEME_BOOTSTRAP = PREFERENCE_BOOTSTRAP;
@@ -67,53 +67,6 @@ export function readEngineer(): boolean {
   return html().dataset.engineer === "on";
 }
 
-function syncThemeColor(theme: Theme) {
-  for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
-    meta.content = THEME_COLOR[theme];
-    meta.removeAttribute("media");
-  }
-}
-
-/**
- * Switch the theme. With an origin (the toggle's centre) and motion allowed,
- * the new theme spreads from that point as a circle (a view transition);
- * otherwise it changes on the next frame.
- */
-export function setTheme(theme: Theme, origin?: { x: number; y: number }) {
-  const apply = () => {
-    html().dataset.theme = theme;
-    syncThemeColor(theme);
-  };
-  store(STORAGE.theme, theme);
-
-  const canAnimate = origin && readMotion() === "full" && typeof document.startViewTransition === "function";
-  if (!canAnimate) {
-    apply();
-    return;
-  }
-
-  const root = html();
-  const r = Math.hypot(
-    Math.max(origin.x, window.innerWidth - origin.x),
-    Math.max(origin.y, window.innerHeight - origin.y),
-  );
-  root.style.setProperty("--vt-x", `${origin.x}px`);
-  root.style.setProperty("--vt-y", `${origin.y}px`);
-  root.style.setProperty("--vt-r", `${Math.ceil(r)}px`);
-  root.dataset.vt = "theme";
-  const vt = document.startViewTransition(apply);
-  vt.finished.finally(() => {
-    delete root.dataset.vt;
-  });
-}
-
-/** Forget the saved theme and go back to the default (dark). */
-export function followSystemTheme() {
-  store(STORAGE.theme, null);
-  html().dataset.theme = "dark";
-  syncThemeColor("dark");
-}
-
 export function setMotion(pref: MotionPref) {
   store(STORAGE.motion, pref);
   html().dataset.motion = pref;
@@ -122,16 +75,6 @@ export function setMotion(pref: MotionPref) {
 export function setEngineer(on: boolean) {
   store(STORAGE.engineer, on ? "on" : null);
   html().dataset.engineer = on ? "on" : "off";
-}
-
-/** True if the visitor saved a theme (rather than following the OS). */
-export function hasSavedTheme(): boolean {
-  try {
-    const v = localStorage.getItem(STORAGE.theme);
-    return v === "light" || v === "dark";
-  } catch {
-    return false;
-  }
 }
 
 /* ── Subscribing (React and non-React) ─────────────────────────────────── */
@@ -157,10 +100,6 @@ export function subscribePrefs(listener: Listener): () => void {
       observer = null;
     }
   };
-}
-
-export function useTheme(): Theme {
-  return React.useSyncExternalStore(subscribePrefs, readTheme, () => "light");
 }
 
 export function useMotionPref(): MotionPref {

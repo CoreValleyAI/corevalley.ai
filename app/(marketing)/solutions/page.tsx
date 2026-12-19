@@ -134,7 +134,7 @@ export default function SolutionsPage() {
                         <ul className="flex flex-col gap-2">
                           {cases.map((u) => (
                             <li key={u.slug}>
-                              <TextLink href={`/use-cases#${u.slug}`} arrow className="type-small">
+                              <TextLink href={`/use-cases/${u.slug}`} arrow className="type-small">
                                 {u.title}
                               </TextLink>
                             </li>

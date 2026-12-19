@@ -16,14 +16,11 @@ export type ProductSlug = "reserved" | "on-demand" | "inferencing" | "mig-slicin
 
 /** Catalogue offerings with a page of their own beyond the six core products. */
 export type MoreProductSlug =
-  | "serverless-apis"
   | "fine-tuning"
   | "platform"
   | "orchestration"
   | "applications"
-  | "modelops"
-  | "infrastructure-as-a-service"
-  | "networking";
+  | "modelops";
 
 export type AnyProductSlug = ProductSlug | MoreProductSlug;
 
@@ -382,67 +379,97 @@ export const PRODUCTS: Product[] = [
   },
   {
     slug: "services",
-    name: "Services & engineering",
-    promise: "Engineers in Kathmandu, on your project.",
-    tagline: "Engineers in Kathmandu, on your project.",
+    name: "FDE services",
+    promise: "Forward-deployed engineers, working inside your team.",
+    tagline: "Our engineers, inside your team.",
     summary:
-      "Help from the people who run the GPUs: sizing capacity, moving work from another cloud, getting a model trained and into production, and setting up GPUs for a class or a lab.",
+      "Forward-deployed engineers (FDEs) work alongside your people until the first workload is in production: they scope it with you, build it on your data, connect it to your systems and hand it over.",
     glyph: "services",
-    bestFor: "Enterprises, public sector, universities",
+    bestFor: "A first production workload, a migration, regulated teams",
     audience: [
-      { title: "Organisations new to AI", body: "We help you pick the first project and get it running." },
-      { title: "Teams moving from abroad", body: "We move your training and serving home and check it runs the same." },
-      { title: "Universities", body: "GPU labs for a class or a department, set up and supported." },
+      {
+        title: "Teams shipping their first AI workload",
+        body: "We turn a goal into one scoped use case with a measure of success, and build it with you.",
+      },
+      {
+        title: "Teams moving an existing workload",
+        body: "We move training and serving over, benchmark it on our GPUs and check it behaves the same.",
+      },
+      {
+        title: "Regulated organisations",
+        body: "We work to your security review: who signs in, what is logged and where the data flows.",
+      },
     ],
     examples: [
-      "A bank's first AI project, from idea to production",
-      "Moving a model from an overseas cloud to Nepal",
-      "A GPU lab for a university course",
+      "A two-week discovery that ends in one scoped pilot",
+      "A fine-tuned model behind an endpoint your application calls",
+      "Your models benchmarked on our GPUs before you commit",
+      "Sign-in through your identity provider, and logs sent to your security team",
     ],
-    billing: "Scoped and quoted in NPR",
+    billing: "Scoped and quoted before work starts",
     commitment: "Per engagement",
     steps: [
-      { title: "Tell us the goal", body: "A migration, a first model in production, a GPU lab for a class." },
-      { title: "Agree the scope", body: "What we'll do, by when, quoted in rupees." },
-      { title: "Work with us", body: "Engineers in Kathmandu, on Nepal time, alongside your team." },
+      { title: "Discover", body: "Workshops with your team to choose one workload and agree how success is measured." },
+      { title: "Build together", body: "Our engineers work in your project, on your data, with your engineers reviewing." },
+      { title: "Hand over", body: "Runbooks, training and a named contact, so your team runs it without us." },
     ],
     features: [
       {
-        title: "Capacity planning",
-        body: "Tell us the model, the data and the deadline. We size the GPUs, storage and term, and quote it in rupees.",
+        title: "Discovery and scoping",
+        body: "We sit with the people who own the problem, pick one workload worth doing first and write down what done means.",
       },
       {
-        title: "Migration from another cloud",
-        body: "We help move training, data and serving to the Kathmandu Valley and check it runs the same here.",
+        title: "Sizing and benchmarking",
+        body: "We run your model and your data on our GPUs, then size capacity from what we measured.",
       },
       {
-        title: "From training to production",
-        body: "Hands-on help to get a fine-tune running and the model behind an endpoint.",
+        title: "Build to production",
+        body: "Data preparation, fine-tuning, evaluation and serving, built with your team in your workspace.",
       },
       {
-        title: "GPUs for teaching and research",
-        body: "GPU access for a class, a lab or a department, with an isolated slice per person.",
+        title: "Integration with your systems",
+        body: "Sign-in, private connectivity, audit logs and the applications that call the model, connected to what you already run.",
       },
       {
-        title: "On Nepal time",
-        body: "Engineers in Kathmandu, working on Nepal Standard Time (UTC+05:45).",
+        title: "Migration",
+        body: "Training, data and serving moved from another cloud or your own servers, and checked against the original.",
+      },
+      {
+        title: "Enablement and handover",
+        body: "Documentation and hands-on sessions, so your engineers can change and operate what we built.",
+      },
+      {
+        title: "A line back to the platform team",
+        body: "The engineers on your project are the ones who run the platform, so what you need reaches the people who can change it.",
       },
     ],
     specs: ["place.timezone", "contact.reply"],
     faq: [
       {
-        q: "Do we need services to use the GPUs?",
-        a: "No. They are there for teams who want help; many will not need them.",
+        q: "What is a forward-deployed engineer?",
+        a: "An engineer who works on your project, with your team and your data, instead of answering tickets from a distance. The work ends when your workload runs in production and your team can operate it.",
+      },
+      {
+        q: "Do we need FDE services to use the GPUs?",
+        a: "No. They are there for teams who want help; a team with its own ML engineers may not need them.",
+      },
+      {
+        q: "How long is an engagement?",
+        a: "It depends on the workload. Each engagement has a written scope, an end date and a handover, agreed before it starts.",
       },
       {
         q: "How is it priced?",
-        a: "Each engagement is scoped and quoted in rupees before it starts.",
+        a: "Each engagement is scoped and quoted before it starts.",
+      },
+      {
+        q: "Who owns what is built?",
+        a: "You do. The models, the code written for your project and the data stay yours.",
       },
     ],
     meta: {
-      title: "Services & engineering — engineers in Kathmandu",
+      title: "FDE services — forward-deployed engineers on your AI project",
       description:
-        "Capacity planning, migration, training and deployment help from CoreValley engineers in Kathmandu, on Nepal time. Scoped and quoted in NPR.",
+        "Forward-deployed engineers from CoreValley work inside your team: discovery, benchmarking, build, integration, migration and handover, scoped and quoted before work starts.",
     },
   },
 ];
@@ -452,80 +479,6 @@ export const PRODUCTS: Product[] = [
    no counts or capacities, numbers only by fact id. */
 
 export const MORE_PRODUCTS: Product<MoreProductSlug>[] = [
-  {
-    slug: "serverless-apis",
-    name: "Serverless APIs",
-    promise: "Hosted open models, one API call away.",
-    tagline: "AI in your app, one call away.",
-    summary:
-      "Call hosted open models for text, speech and vision through a simple API. No GPUs to size, start or stop — and every request is processed in Nepal.",
-    glyph: "token",
-    bestFor: "Adding AI features to apps and websites",
-    billing: "By usage, in NPR",
-    commitment: "None",
-    audience: [
-      { title: "App and web teams", body: "Add a chat assistant, a summary button or a Nepali voice feature without hiring an AI team." },
-      { title: "Banks and insurers", body: "Read forms, classify messages and draft replies, with customer data processed inside Nepal." },
-      { title: "Startups", body: "Try an idea in an afternoon and pay only for the requests you make." },
-    ],
-    examples: [
-      "A customer-service assistant that answers in Nepali and English",
-      "Summaries of long reports and loan files",
-      "Turning scanned forms into structured data",
-      "Speech to text for call-centre recordings",
-    ],
-    steps: [
-      { title: "Get an API key", body: "From your workspace, once access is open." },
-      { title: "Pick a model", body: "Open models for text, speech and vision, hosted and ready." },
-      { title: "Call it from your app", body: "With the OpenAI-style client code you may already have." },
-    ],
-    features: [
-      {
-        title: "No GPUs to manage",
-        body: "We keep the models running and scaled. You send a request and get an answer.",
-      },
-      {
-        title: "Familiar API format",
-        body: "Language-model endpoints follow the OpenAI API format, so existing client libraries carry over.",
-      },
-      {
-        title: "Text, speech and vision",
-        body: "Chat, summarise and classify text, transcribe speech, and read images and documents.",
-      },
-      {
-        title: "Processed in Nepal",
-        body: "Prompts and answers are handled on GPUs in our Kathmandu Valley datacentre, never sent abroad.",
-      },
-      {
-        title: "Pay for what you call",
-        body: "Usage-based billing in rupees, with no reservation and no minimum term.",
-      },
-      {
-        title: "Grow into your own model",
-        body: "When you need a model of your own, move to managed inference on the same platform.",
-      },
-    ],
-    specs: ["place.location", "place.latency", "billing.currency"],
-    faq: [
-      {
-        q: "Which models are available?",
-        a: "A selection of popular open models for text, speech and vision. Tell us what you need and we confirm it is available.",
-      },
-      {
-        q: "Do our prompts leave Nepal?",
-        a: "No. Requests are processed on GPUs in our datacentre in the Kathmandu Valley.",
-      },
-      {
-        q: "Do you train on our requests?",
-        a: "No. We never train anything on your prompts or answers.",
-      },
-    ],
-    meta: {
-      title: "Serverless APIs — hosted AI models, processed in Nepal",
-      description:
-        "Call hosted open models for text, speech and vision through an OpenAI-style API. No GPUs to manage, usage billed in NPR, requests processed in Nepal.",
-    },
-  },
   {
     slug: "fine-tuning",
     name: "Fine-tuning",
@@ -590,7 +543,7 @@ export const MORE_PRODUCTS: Product<MoreProductSlug>[] = [
       },
       {
         q: "Can you do it for us?",
-        a: "Yes. Our engineering services can plan and run the fine-tune with your team.",
+        a: "Yes. Our forward-deployed engineers can plan and run the fine-tune with your team.",
       },
     ],
     meta: {
@@ -822,105 +775,6 @@ export const MORE_PRODUCTS: Product<MoreProductSlug>[] = [
         "Track experiments, tune automatically and register models with MLflow, Katib and Kale in your CoreValley workspace in Nepal.",
     },
   },
-  {
-    slug: "infrastructure-as-a-service",
-    name: "Infrastructure as a Service",
-    promise: "Compute, network and storage, set up for you.",
-    tagline: "The whole setup, ready for you.",
-    summary:
-      "GPU compute together with the networking and storage it needs, set up for your organisation in a hydro-powered datacentre in Nepal, and run by our engineers.",
-    glyph: "infrastructure",
-    bestFor: "IT teams who want control without a datacentre",
-    billing: "By usage or a reserved term, in NPR",
-    commitment: "None, or a reserved term",
-    audience: [
-      { title: "Bank IT", body: "Compute for AI that sits under Nepal's law, without building a server room." },
-      { title: "Government and public bodies", body: "In-country infrastructure with clear boundaries and audit." },
-      { title: "Software companies", body: "Host AI features close to Nepali users, with a rupee bill." },
-    ],
-    examples: [
-      "An isolated environment for a bank's AI projects",
-      "Moving AI workloads home from an overseas cloud",
-      "A private setup for a ministry's document processing",
-    ],
-    steps: [
-      { title: "Tell us the requirements", body: "Workloads, data, security and how long you need it." },
-      { title: "We set it up", body: "Compute, private networking and storage, isolated for you." },
-      { title: "You run your work", body: "We keep the power, cooling and hardware running underneath." },
-    ],
-    features: [
-      { title: "Isolated from other customers", body: "Your own network and storage boundaries, set up for you." },
-      { title: "Hydro-powered", body: "The datacentre runs on Nepal's hydropower." },
-      { title: "A facility uptime commitment", body: `${v("place.uptime")} for power, cooling and the building.` },
-      { title: "Run by our engineers", body: "Hardware, firmware and facilities are looked after in Kathmandu." },
-      { title: "Under Nepal's law", body: "Data is stored and processed in Nepal and never copied abroad." },
-    ],
-    specs: ["place.uptime", "place.power", "place.location"],
-    faq: [
-      {
-        q: "Is this bare metal?",
-        a: "It is GPU compute with networking and storage, set up for your organisation. Tell us what level of control you need and we plan it.",
-      },
-      {
-        q: "Can we connect it to our office network?",
-        a: "Yes, private connectivity can be planned as part of the setup.",
-      },
-    ],
-    meta: {
-      title: "Infrastructure as a Service — GPU compute in Nepal",
-      description:
-        "GPU compute with networking and storage, set up for your organisation in a hydro-powered datacentre in the Kathmandu Valley. Under Nepal's law, billed in NPR.",
-    },
-  },
-  {
-    slug: "networking",
-    name: "Network as a Service",
-    promise: "Private networking, close to your users.",
-    tagline: "A private network, close to home.",
-    summary:
-      "Private networking for your AI workloads, inside the Kathmandu Valley. Nothing reaches your work unless you allow it, and your users get fast answers because the trip is short.",
-    glyph: "contact",
-    bestFor: "Apps with users in Nepal; regulated workloads",
-    billing: "Included with your workloads; dedicated links quoted in NPR",
-    commitment: "None",
-    audience: [
-      { title: "Customer-facing apps", body: "Fast responses for users in Nepal, because the servers are here too." },
-      { title: "Security teams", body: "Default-closed networking with rules you set and can review." },
-      { title: "Enterprises", body: "Connect your own offices or datacentre privately." },
-    ],
-    examples: [
-      "A banking app's AI features answering in milliseconds",
-      "A private link from head office to your workspace",
-      "Workloads that may only talk to approved systems",
-    ],
-    steps: [
-      { title: "Get a private network", body: "Every customer has their own, closed by default." },
-      { title: "Set the rules", body: "Choose what may reach your work and what it may reach." },
-      { title: "Connect your users", body: "Through the internet or a private link, inside the valley." },
-    ],
-    features: [
-      { title: "Private by default", body: "Nothing reaches your work unless you allow it." },
-      { title: "Close to your users", body: `A round trip inside the Kathmandu Valley typically takes ${v("place.latency")}.` },
-      { title: "Your rules", body: "Control what goes in and out, and review it at any time." },
-      { title: "Private connections", body: "Connect offices or your own datacentre without the public internet." },
-    ],
-    specs: ["place.latency", "place.location"],
-    faq: [
-      {
-        q: "Why does distance matter?",
-        a: "Every request travels to the server and back. Inside the valley that trip is short, so apps feel faster than when served from abroad.",
-      },
-      {
-        q: "Can we restrict outbound traffic?",
-        a: "Yes. You decide what your workloads may connect to.",
-      },
-    ],
-    meta: {
-      title: "Network as a Service — private networking in the Kathmandu Valley",
-      description:
-        "Private, default-closed networking for AI workloads in the Kathmandu Valley, with low latency to users in Nepal and private connections to your offices.",
-    },
-  },
 ];
 
 export const ALL_PRODUCTS: Product<AnyProductSlug>[] = [...PRODUCTS, ...MORE_PRODUCTS];
@@ -930,12 +784,13 @@ export function productBySlug(slug: string): Product<AnyProductSlug> | undefined
 }
 
 /* ── The catalogue (/products): Run · Build · Scale ──────────────────────
-   Every offering in the language buyers compare clouds in (GPUaaS, IaaS,
-   NaaS, PaaS, serverless, storage), mapped onto what we run. Only what we
-   offer: no agentic search, managed databases, CPU-only instances or block
-   volumes. No counts or capacities (CTO ruling, 14 Oct 2026). */
+   Three groups of three, in the language buyers compare clouds in (GPUaaS,
+   PaaS, storage), mapped onto what we run, and the engineers beside them
+   (CATALOG_FDE). Only what we offer (owner, Dec 2026: serverless APIs,
+   Infrastructure as a Service and Network as a Service were removed). No
+   counts or capacities (CTO ruling, 14 Oct 2026). */
 
-export type ServiceTag = "GPUaaS" | "IaaS" | "NaaS" | "PaaS" | "Serverless" | "STaaS";
+export type ServiceTag = "GPUaaS" | "PaaS" | "STaaS";
 
 export interface CatalogItem {
   /** Anchor on /products. */
@@ -964,10 +819,7 @@ export interface CatalogGroup {
 
 export const SERVICE_TAGS: { tag: ServiceTag; label: string; href: string }[] = [
   { tag: "GPUaaS", label: "GPU as a Service", href: "#gpu-as-a-service" },
-  { tag: "IaaS", label: "Infrastructure as a Service", href: "#infrastructure-as-a-service" },
-  { tag: "NaaS", label: "Network as a Service", href: "#network-as-a-service" },
   { tag: "PaaS", label: "Platform as a Service", href: "#platform-as-a-service" },
-  { tag: "Serverless", label: "Serverless APIs", href: "#serverless-apis" },
   { tag: "STaaS", label: "Storage", href: "#storage" },
 ];
 
@@ -976,24 +828,10 @@ export const PRODUCT_CATALOG: CatalogGroup[] = [
     id: "run",
     n: "01",
     name: "Run",
-    title: "Serve and fine-tune models",
+    title: "Serve, tune and track models",
     continuation: "in production.",
-    lead: "Put open and custom models behind an API your products can call, from inside Nepal.",
+    lead: "Put open and custom models behind an API your products can call, and keep track of every version.",
     items: [
-      {
-        id: "serverless-apis",
-        name: "Serverless APIs",
-        tag: "Serverless",
-        glyph: "token",
-        page: "serverless-apis",
-        line: "Call hosted open models through an API. No GPUs to size, start or stop.",
-        includes: [
-          "OpenAI-compatible endpoints for language models",
-          "Text, speech and vision models",
-          "Requests processed in Nepal",
-        ],
-        links: [{ href: "/products/serverless-apis", label: "Serverless APIs" }],
-      },
       {
         id: "managed-inference",
         name: "Managed inference",
@@ -1012,6 +850,15 @@ export const PRODUCT_CATALOG: CatalogGroup[] = [
         line: "Adapt an open model to your own data, then serve it from the same place.",
         includes: ["Notebooks and pipelines", "Every run tracked in MLflow", "Your data and weights stay yours"],
         links: [{ href: "/products/fine-tuning", label: "Fine-tuning" }, { href: "/products/on-demand", label: "On-demand GPUs" }],
+      },
+      {
+        id: "modelops",
+        name: "ModelOps",
+        glyph: "blog",
+        page: "modelops",
+        line: "Track, tune and register models across their whole life.",
+        includes: ["MLflow experiments and model registry", "Katib for tuning", "Kale: notebooks into pipelines"],
+        links: [{ href: "/products/modelops", label: "ModelOps" }],
       },
     ],
   },
@@ -1037,7 +884,6 @@ export const PRODUCT_CATALOG: CatalogGroup[] = [
           "Engineers in Kathmandu, on Nepal time",
         ],
         links: [{ href: "/products/platform", label: "Platform as a Service" }, { href: "/platform", label: "How the platform works" }],
-        wide: true,
       },
       {
         id: "orchestration",
@@ -1057,24 +903,6 @@ export const PRODUCT_CATALOG: CatalogGroup[] = [
         includes: ["JupyterLab", "Spark and Presto for data", "Superset dashboards, TensorFlow"],
         links: [{ href: "/products/applications", label: "Applications" }],
       },
-      {
-        id: "modelops",
-        name: "ModelOps",
-        glyph: "blog",
-        page: "modelops",
-        line: "Track, tune and register models across their whole life.",
-        includes: ["MLflow experiments and model registry", "Katib for tuning", "Kale: notebooks into pipelines"],
-        links: [{ href: "/products/modelops", label: "ModelOps" }],
-      },
-      {
-        id: "engineering",
-        name: "Engineering services",
-        glyph: "services",
-        page: "services",
-        line: "Our engineers on your project, from sizing to production.",
-        includes: ["Capacity planning", "Moving work from another cloud", "Training, serving and GPU labs"],
-        links: [{ href: "/products/services", label: "Services & engineering" }],
-      },
     ],
   },
   {
@@ -1083,7 +911,7 @@ export const PRODUCT_CATALOG: CatalogGroup[] = [
     name: "Scale",
     title: "Run AI workloads",
     continuation: "on NVIDIA H200 NVL.",
-    lead: "GPUs, networking and storage as services, billed in rupees and run in Nepal.",
+    lead: "Whole GPUs, isolated slices and the storage beside them, run in the Kathmandu Valley.",
     items: [
       {
         id: "gpu-as-a-service",
@@ -1099,7 +927,6 @@ export const PRODUCT_CATALOG: CatalogGroup[] = [
           "A notebook, pipeline or endpoint in minutes",
         ],
         links: [{ href: "/products/on-demand", label: "On-demand GPUs" }, { href: "/products/reserved", label: "Reserved GPUs" }],
-        wide: true,
       },
       {
         id: "mig-slices",
@@ -1110,33 +937,6 @@ export const PRODUCT_CATALOG: CatalogGroup[] = [
         line: `Up to ${v("gpu.migCount")} isolated GPUs from one H200 NVL. Pay for the slice.`,
         includes: ["Memory and compute isolated in hardware", "Right-sized for inference and classes"],
         links: [{ href: "/products/mig-slicing", label: "MIG slicing" }],
-      },
-      {
-        id: "infrastructure-as-a-service",
-        name: "Infrastructure as a Service",
-        tag: "IaaS",
-        glyph: "infrastructure",
-        page: "infrastructure-as-a-service",
-        line: "GPU compute with the networking and storage it needs, set up for your organisation.",
-        includes: [
-          "Isolated from other customers",
-          "In a hydro-powered datacentre",
-          `${v("place.uptime")} facility uptime commitment`,
-        ],
-        links: [{ href: "/products/infrastructure-as-a-service", label: "Infrastructure as a Service" }, { href: "/infrastructure", label: "The datacentre" }],
-      },
-      {
-        id: "network-as-a-service",
-        name: "Network as a Service",
-        tag: "NaaS",
-        glyph: "contact",
-        page: "networking",
-        line: "Private networking for your workloads, close to your users.",
-        includes: [
-          `${v("place.latency")} round trip inside the Kathmandu Valley`,
-          "Nothing reaches your work unless you allow it",
-        ],
-        links: [{ href: "/products/networking", label: "Network as a Service" }],
       },
       {
         id: "storage",
@@ -1155,3 +955,14 @@ export const PRODUCT_CATALOG: CatalogGroup[] = [
     ],
   },
 ];
+
+/** The engineers beside the catalogue: not a fourth layer, so it stands apart. */
+export const CATALOG_FDE: CatalogItem = {
+  id: "fde",
+  name: "FDE services",
+  glyph: "services",
+  page: "services",
+  line: "Forward-deployed engineers who work inside your team until the workload is in production.",
+  includes: ["Discovery, sizing and benchmarking", "Build, integration and migration", "Handover your team can run"],
+  links: [{ href: "/products/services", label: "FDE services" }],
+};

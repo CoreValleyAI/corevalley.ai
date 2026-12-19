@@ -116,8 +116,16 @@ const FACTS = {
     asOf: D,
     owner: "hardware",
   },
-
-
+  "gpu.fits": {
+    value: "70 B",
+    label: "Parameters of a model that fits on one GPU at 8-bit precision",
+    status: "confirmed",
+    source: { name: "Calculated from NVIDIA's 141 GB of GPU memory" },
+    asOf: "2026-12-08",
+    owner: "hardware",
+    footnote:
+      "70 billion parameters stored at 8 bits each take about 70 GB, about half of the 141 GB on one NVIDIA H200 NVL; the rest holds the work in progress. What fits depends on the model, its precision and the length of its inputs.",
+  },
 
   /* ── The place ──────────────────────────────────────────────────────── */
   "place.location": {
