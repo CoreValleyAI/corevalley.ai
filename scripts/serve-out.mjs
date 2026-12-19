@@ -4,7 +4,7 @@
 //   node scripts/serve-out.mjs [port]
 import http from "node:http";
 import { createReadStream, existsSync, statSync } from "node:fs";
-import { extname, isAbsolute, join, normalize, relative } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 
 const port = Number(process.argv[2] ?? 4173);
 const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
@@ -36,9 +36,8 @@ http
       return;
     }
     if (base && path.startsWith(base)) path = path.slice(base.length) || "/";
-    let file = normalize(join(root, path));
-    const rel = relative(root, file);
-    if (rel.startsWith("..") || isAbsolute(rel)) {
+    let file = resolve(root, "." + path);
+    if (path.includes("\0") || (file !== root && !file.startsWith(root + sep))) {
       res.writeHead(403).end();
       return;
     }

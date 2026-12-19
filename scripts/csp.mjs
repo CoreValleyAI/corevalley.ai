@@ -22,7 +22,8 @@ const CMS = (process.env.NEXT_PUBLIC_CMS_ORIGINS || "https://cms.corevalley.ai")
   .map((s) => s.trim())
   .filter((s) => /^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(s) || /^http:\/\/localhost(:\d+)?$/.test(s));
 
-const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi;
+// Browsers end a script at "</script" followed by whitespace, "/" or ">", whatever comes after it.
+const SCRIPT = /<script\b([^>]*)>([\s\S]*?)<\/script\b[^>]*>/gi;
 const DATA_ONLY = /\btype\s*=\s*["']?application\/(ld\+)?json/i;
 
 function hashes(html) {

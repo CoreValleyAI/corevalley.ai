@@ -17,7 +17,9 @@ export const metadata = {
    - /redesigned-portal/… (the site's preview period) → the same page at the root
      (leading slashes are stripped, so //host can never become another site);
    - /docs/… (the docs before they moved) → the same page on the docs host. */
-const LEGACY_REDIRECT = `(function(){var p=location.pathname,q=location.search+location.hash,b="/redesigned-portal";if(p===b||p.indexOf(b+"/")===0){location.replace("/"+p.slice(b.length).replace(/^[\\\\/]+/,"")+q);return}if(p==="/docs"||p.indexOf("/docs/")===0)location.replace(${JSON.stringify(DOCS_URL)}+(p.slice(5)||"/")+q)})();`;
+// JSON.stringify keeps the URL a string; escaping < > and the JS line separators keeps it from ending the <script>.
+const DOCS_URL_JS = JSON.stringify(DOCS_URL).replace(/[<>\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`);
+const LEGACY_REDIRECT = `(function(){var p=location.pathname,q=location.search+location.hash,b="/redesigned-portal";if(p===b||p.indexOf(b+"/")===0){location.replace("/"+p.slice(b.length).replace(/^[\\\\/]+/,"")+q);return}if(p==="/docs"||p.indexOf("/docs/")===0)location.replace(${DOCS_URL_JS}+(p.slice(5)||"/")+q)})();`;
 
 const EXITS: { href: string; label: string; meta: string; glyph: GlyphName }[] = [
   { href: "/products", label: "Products", meta: "Six ways to run", glyph: "platform" },
