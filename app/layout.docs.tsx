@@ -11,7 +11,7 @@ import "./globals.css";
 /**
  * Root layout of the docs site (docs.corevalley.ai), the build with
  * NEXT_PUBLIC_BUILD_TARGET=docs; see next.config.ts. The same chrome as the
- * marketing site (header, footer, theme), whose links point back to
+ * marketing site (header, footer, the one dark theme), whose links point back to
  * corevalley.ai, around the documentation shell.
  */
 const DESCRIPTION = "CoreValley documentation: platform guides, hardware specs, billing in NPR and support.";
@@ -38,16 +38,18 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_COLOR.light },
-    { media: "(prefers-color-scheme: dark)", color: THEME_COLOR.dark },
-  ],
-  colorScheme: "light dark",
+  themeColor: THEME_COLOR.dark,
+  colorScheme: "dark",
 };
 
 export default function DocsRootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${inter.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         {/* Same preference bootstrap as the site (lib/theme.ts). */}
         <script dangerouslySetInnerHTML={{ __html: PREFERENCE_BOOTSTRAP }} />
