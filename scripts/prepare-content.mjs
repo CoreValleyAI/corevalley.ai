@@ -55,10 +55,40 @@ if (manifest.schemaVersion > SUPPORTED_SCHEMA) {
 const files = path.join(dir, "media", "files");
 let copied = 0;
 if (fs.existsSync(files)) {
+  // Only real files inside the content folder are published: a symlink (to
+  // /proc/self/environ, ~/.ssh/…) would otherwise be copied out as an image.
+  const base = fs.realpathSync(dir);
+  const realFiles = fs.realpathSync(files);
+  if (fs.lstatSync(path.join(dir, "media")).isSymbolicLink() || fs.lstatSync(files).isSymbolicLink() || !realFiles.startsWith(base + path.sep)) {
+    console.error("prepare-content: media/files must be a real folder inside the content checkout.");
+    process.exit(1);
+  }
   fs.mkdirSync(path.join(out, "files"), { recursive: true });
   for (const f of fs.readdirSync(files)) {
     if (!/^[A-Za-z0-9_-]+\.webp$/.test(f)) continue; // only what the CMS writes
-    fs.copyFileSync(path.join(files, f), path.join(out, "files", f));
+    // One handle for the check and the copy, and never through a symlink, so the file can't be swapped in between.
+    let fd;
+    try {
+      fd = fs.openSync(path.join(files, f), fs.constants.O_RDONLY | fs.constants.O_NOFOLLOW);
+    } catch {
+      console.error(`prepare-content: skipping ${f}: not a regular file.`);
+      continue;
+    }
+    let data;
+    try {
+      if (!fs.fstatSync(fd).isFile()) {
+        console.error(`prepare-content: skipping ${f}: not a regular file.`);
+        continue;
+      }
+      data = fs.readFileSync(fd);
+    } finally {
+      fs.closeSync(fd);
+    }
+    if (data.toString("latin1", 0, 4) !== "RIFF" || data.toString("latin1", 8, 12) !== "WEBP") {
+      console.error(`prepare-content: skipping ${f}: not a WebP image.`);
+      continue;
+    }
+    fs.writeFileSync(path.join(out, "files", f), data);
     copied++;
   }
 }

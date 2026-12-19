@@ -3,12 +3,22 @@
 // 404.html for anything missing. For audits in CI and local checks only.
 //   node scripts/serve-out.mjs [port]
 import http from "node:http";
-import { createReadStream, existsSync, statSync } from "node:fs";
-import { extname, join, normalize } from "node:path";
+import { createReadStream, readdirSync } from "node:fs";
+import { extname, join, posix } from "node:path";
 
 const port = Number(process.argv[2] ?? 4173);
 const base = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/$/, "");
 const root = join(process.cwd(), "out");
+// Every file in out/, keyed by its URL path ("/pricing/index.html"), listed once at start.
+// A request only ever picks a path from this list; nothing it sends reaches the file system.
+const FILES = new Map(
+  readdirSync(root, { recursive: true, withFileTypes: true })
+    .filter((d) => d.isFile())
+    .map((d) => {
+      const abs = join(d.parentPath, d.name);
+      return ["/" + abs.slice(root.length + 1).split("\\").join("/"), abs];
+    }),
+);
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -28,17 +38,19 @@ const TYPES = {
 
 http
   .createServer((req, res) => {
-    let path = decodeURIComponent((req.url ?? "/").split("?")[0]);
-    if (base && path.startsWith(base)) path = path.slice(base.length) || "/";
-    let file = normalize(join(root, path));
-    if (!file.startsWith(root)) {
-      res.writeHead(403).end();
+    let path;
+    try {
+      path = decodeURIComponent((req.url ?? "/").split("?")[0]);
+    } catch {
+      res.writeHead(400).end();
       return;
     }
-    if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
+    if (base && path.startsWith(base)) path = path.slice(base.length) || "/";
+    const key = posix.normalize(path);
+    let file = FILES.get(key) ?? FILES.get(posix.join(key, "index.html"));
     let status = 200;
-    if (!existsSync(file)) {
-      file = join(root, "404.html");
+    if (!file) {
+      file = FILES.get("/404.html");
       status = 404;
     }
     res.writeHead(status, { "content-type": TYPES[extname(file)] ?? "application/octet-stream" });
