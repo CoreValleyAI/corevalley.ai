@@ -22,7 +22,7 @@
     "audit:a11y": "node scripts/audit-a11y.mjs"
   },
   "dependencies": {
-    "@payloadcms/live-preview": "^3.90.2",
+    "@payloadcms/live-preview": "^3.96.0",
     "@phosphor-icons/react": "2.1.10",
     "class-variance-authority": "0.7.1",
     "clsx": "2.1.1",
