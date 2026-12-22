@@ -17,7 +17,7 @@ import * as React from "react";
 import { Arrow, Button } from "@/components/system/button";
 import { Icon } from "@/components/ui";
 
-const INBOX = process.env.NEXT_PUBLIC_APPLY_INBOX || "info@corevalley.ai";
+const INBOX = process.env.NEXT_PUBLIC_APPLY_INBOX || "hr@corevalley.ai";
 const ENDPOINT = `https://formsubmit.co/ajax/${INBOX}`;
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -158,6 +158,7 @@ export function ApplicationForm({
       <form onSubmit={onSubmit} encType="multipart/form-data" className="space-y-5">
         <input type="hidden" name="_subject" value={subject} />
         <input type="hidden" name="_template" value="table" />
+        <input type="hidden" name="_cc" value="kaustuv@corevalley.ai" />
         {nextUrl ? <input type="hidden" name="_next" value={nextUrl} /> : null}
         <input type="hidden" name="role" value={role} />
         {team ? <input type="hidden" name="team" value={team} /> : null}
