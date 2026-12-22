@@ -500,8 +500,8 @@ $ curl -s http://localhost:3000/api/auth/providers
 // GET /api/auth/session — authenticated
 {
   "user": {
-    "name": "Kaustuv Bhattarai",
-    "email": "kaustuv@corevalley.ai",
+    "name": "Test Admin",
+    "email": "admin@example.com",
     "image": null,
     "id": "6b6db9a6-84ac-451e-af09-fbaed1882e03",   // Keycloak `sub`
     "role": "admin",
