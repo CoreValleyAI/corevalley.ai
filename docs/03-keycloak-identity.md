@@ -111,7 +111,7 @@ function orgFromProfile(profile: Record<string, unknown>): string | null {
 Verified against the running realm:
 
 ```
-ID token claims for kaustuv@corevalley.ai
+ID token claims for admin@example.com
   sub                 6b6db9a6-84ac-451e-af09-fbaed1882e03
   realm_access.roles  [default-roles-corevalley, offline_access, member, admin, uma_authorization]
   org                 CoreValley
@@ -265,7 +265,7 @@ manage-account, uma_authorization, member, view-profile, offline_access
 
 | User | Password | Roles | `org` |
 |---|---|---|---|
-| `kaustuv@corevalley.ai` | `kaustuv123` | `admin`, `member` | `CoreValley` |
+| `admin@example.com` | `kaustuv123` | `admin`, `member` | `CoreValley` |
 | `beta@corevalley.ai` | `beta123` | `member` | `Himal Analytics` |
 
 ⚠ These credentials and the client secret `corevalley-portal-dev-secret` are
@@ -364,7 +364,7 @@ so both modes exercise identical code paths. Verified:
 $ curl -s http://localhost:3002/api/auth/providers
 {"mock":{"id":"mock","name":"CoreValley (mock)","type":"credentials", …}}
 $ curl -s -b jar http://localhost:3002/api/auth/session
-{"user":{"name":"Kaustuv Bhattarai","email":"kaustuv@corevalley.ai","image":null,
+{"user":{"name":"Test Admin","email":"admin@example.com","image":null,
          "id":"mock-user-001","role":"admin","org":"CoreValley"}, …}
 ```
 
