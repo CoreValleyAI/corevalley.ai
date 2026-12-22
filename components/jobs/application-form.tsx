@@ -17,7 +17,7 @@ import * as React from "react";
 import { Arrow, Button } from "@/components/system/button";
 import { Icon } from "@/components/ui";
 
-const INBOX = process.env.NEXT_PUBLIC_APPLY_INBOX || "info@corevalley.ai";
+const INBOX = process.env.NEXT_PUBLIC_APPLY_INBOX || "hr@corevalley.ai";
 const ENDPOINT = `https://formsubmit.co/ajax/${INBOX}`;
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const MAX_BYTES = 5 * 1024 * 1024;
